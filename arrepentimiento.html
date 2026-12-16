@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botón de arrepentimiento</title><link rel="stylesheet" href="css/estilo.css">
+<style>main{max-width:480px;margin:0 auto;padding:30px 20px 60px}p{font-size:15px;color:#4a4a4a}</style></head>
+<body><main>
+  <h1 style="font-size:22px">Botón de arrepentimiento</h1>
+  <p>Si compraste y te arrepentiste, completá esto dentro de los 10 días de recibido.
+  Te devolvemos el 100% y el envío de vuelta corre por nuestra cuenta.</p>
+  <form id="f">
+    <label for="p">Número de pedido</label><input id="p" placeholder="AND-XXXXXX" required>
+    <label for="n">Nombre y apellido</label><input id="n" required>
+    <label for="m">Motivo</label>
+    <select id="m"><option>No era lo que esperaba</option><option>Llegó dañado</option>
+      <option>Me arrepentí de la compra</option><option>Otro</option></select>
+    <label for="d">Detalle (opcional)</label><textarea id="d" rows="3"></textarea>
+    <button class="btn" type="submit">Solicitar devolución</button>
+  </form>
+  <div class="pie"><a href="tienda.html">Volver a la tienda</a> · <a href="index.html">Seguir mi pedido</a></div>
+</main>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body></html>
