@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /pedido.html
+Disallow: /gracias.html
