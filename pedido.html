@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reservar pedido</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#b3400f">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<div class="barra">Despacho hasta el jueves 18/12, 18 h · <span id="cd">--</span></div>
+<main class="ck">
+  <div class="prod" id="prod"></div>
+  <p class="stock" id="stock"></p>
+
+  <div class="conf"><b>El envío se hace con Andreani a todo el país</b>
+    Seguimiento online con tu DNI y número de pedido.</div>
+
+  <form id="f" novalidate>
+    <fieldset>
+      <legend>Tus datos</legend>
+      <label for="n">Nombre y apellido</label>
+      <input id="n" autocomplete="name" placeholder="Como figura en el domicilio">
+      <p class="msg" id="e-n">Poné nombre y apellido.</p>
+      <label for="t">WhatsApp</label>
+      <input id="t" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 5555 5555">
+      <p class="msg" id="e-t">Número con código de área, sin 0 ni 15.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Entrega</legend>
+      <label class="retiro"><input type="checkbox" id="retiro">
+        <span>Retiro en depósito (sin costo de envío)</span></label>
+      <div class="row">
+        <div><label for="cp">Código postal</label><input id="cp" inputmode="numeric" maxlength="4" placeholder="1425"></div>
+        <div><label for="prov">Provincia</label><select id="prov"></select></div>
+      </div>
+      <p class="msg" id="e-cp">CP de 4 dígitos.</p>
+      <div class="flete" id="fleteBox"></div>
+      <label for="loc">Localidad</label><input id="loc" placeholder="CABA">
+      <label for="d">Dirección</label>
+      <input id="d" autocomplete="street-address" placeholder="Calle, número, piso/depto">
+      <p class="msg" id="e-d">Calle y número.</p>
+      <label for="ec">Entre calles</label><input id="ec" placeholder="Para que el flete lo encuentre">
+      <label for="ref">Referencia del domicilio</label><input id="ref" placeholder="Timbre, portón, color de fachada">
+    </fieldset>
+
+    <fieldset>
+      <legend>Cantidad</legend>
+      <select id="q">
+        <option value="1">1 unidad</option>
+        <option value="2">2 unidades (-5%)</option>
+        <option value="3">3 unidades (-10%)</option>
+      </select>
+    </fieldset>
+
+    <fieldset class="pago">
+      <legend>Forma de pago</legend>
+      <label class="sel"><input type="radio" name="pago" value="transferencia" checked>
+        <span>Transferencia o Mercado Pago<small>10% de descuento</small></span></label>
+      <label><input type="radio" name="pago" value="tarjeta">
+        <span>Tarjeta de crédito o débito<small>3 cuotas sin interés</small></span></label>
+      <label><input type="radio" name="pago" value="contra_entrega">
+        <span>Contra entrega<small>seña del 50% y resto al recibir</small></span></label>
+    </fieldset>
+
+    <div class="sena" id="senaInfo"></div>
+
+    <div id="card">
+      <div class="top"><span>Datos de la tarjeta</span><span id="marca"></span></div>
+      <label for="num">Número de tarjeta</label>
+      <input id="num" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000">
+      <p class="msg" id="e-num">Revisá el número.</p>
+      <label for="tit">Nombre del titular</label>
+      <input id="tit" autocomplete="cc-name" placeholder="Como figura en la tarjeta">
+      <div class="row">
+        <div><label for="venc">Vencimiento</label><input id="venc" inputmode="numeric" maxlength="5" placeholder="MM/AA"></div>
+        <div><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" maxlength="4" placeholder="123"></div>
+      </div>
+      <p class="msg" id="e-venc">Vencimiento vencido o inválido.</p>
+      <label for="dni">DNI del titular</label><input id="dni" inputmode="numeric" maxlength="8" placeholder="Sin puntos">
+      <label for="cuotas">Cuotas</label>
+      <select id="cuotas">
+        <option value="1">1 pago</option>
+        <option value="3" selected>3 cuotas sin interés</option>
+        <option value="6">6 cuotas (+15%)</option>
+      </select>
+    </div>
+
+    <input id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <p class="legal">No se cobra en esta pantalla. Verificamos los datos y confirmamos por WhatsApp antes de cualquier pago.</p>
+    <a class="wa" id="wa" href="#">¿Consultas antes de reservar? Escribinos</a>
+  </form>
+</main>
+
+<div class="bar"><div>
+  <button id="btn" form="f" type="submit">Reservar mi pedido</button>
+  <p id="barP">Sin pago ahora · Confirmás por WhatsApp</p>
+</div></div>
+
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script src="js/checkout.js"></script>
+</body>
+</html>
