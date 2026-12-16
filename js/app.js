@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const fmt = v => '$' + Number(v || 0).toLocaleString('es-AR');
 const waLink = t => `https://wa.me/${CFG.wsp}?text=${encodeURIComponent(t)}`;
 
-const FOTO = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect fill='%23efe9e1' width='800' height='600'/%3E%3Ctext x='400' y='305' font-family='sans-serif' font-size='30' fill='%23b8ae9f' text-anchor='middle'%3EFoto%3C/text%3E%3C/svg%3E";
+const FOTO = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect fill='%23e8eef5' width='800' height='600'/%3E%3Ctext x='400' y='305' font-family='sans-serif' font-size='30' fill='%23a9b8c9' text-anchor='middle'%3EFoto%3C/text%3E%3C/svg%3E";
 
 const normTel = r => {
   let d = String(r || '').replace(/\D/g, '').replace(/^0/, '').replace(/^(\d{2,4})15/, '$1');
@@ -118,8 +118,8 @@ function initCategoria() {
   Object.entries(PRODUCTOS).filter(([, p]) => p.cat === cat).forEach(([slug, p]) => {
     const art = document.createElement('article');
     art.className = 'ficha'; art.id = slug;
-    art.innerHTML = `<span class="badge" data-slug="${slug}"></span>
-      <img class="ph" src="${p.img}" alt="${p.n}" data-fallback loading="lazy" decoding="async" width="800" height="600">
+    art.innerHTML = `<img class="ph" src="${p.img}" alt="${p.n}" data-fallback loading="lazy" decoding="async" width="800" height="600">
+      <span class="badge" data-slug="${slug}"></span>
       <h3>${p.n}</h3>
       <p class="porque">${p.d}</p>
       <ul class="detalles">${p.det.map(x => `<li>${x}</li>`).join('')}</ul>
