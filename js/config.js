@@ -15,12 +15,12 @@ const DEMORA = { ba: '24 a 48 h', sur: '3 a 6 días', norte: '3 a 6 días' };
 const ETIQUETA = { ba: 'Buenos Aires', sur: 'Sur del país', norte: 'Norte del país' };
 
 function zonaDeCp(cp) {
-  const n = parseInt(String(cp).replace(/\D/g, '').slice(0, 4), 10);
-  if (!n || n < 1000 || n > 9999) return null;
-  if (n < 3000) return 'ba';
-  if (n < 5000) return 'norte';
-  if (n < 7000) return 'sur';
-  if (n < 8000) return 'ba';
+  const limpio = String(cp || '').replace(/\D/g, '');
+  if (limpio.length < 4) return null;
+  const n = parseInt(limpio.slice(0, 4), 10);
+  if (isNaN(n) || n < 1 || n > 9999) return null;
+  if (n < 3000 || (n >= 7000 && n <= 7999)) return 'ba';
+  if (n >= 3000 && n < 5000) return 'norte';
   return 'sur';
 }
 
