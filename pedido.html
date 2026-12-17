@@ -1,120 +1,75 @@
-<!DOCTYPE html>
-<html lang="es-AR">
+<!doctype html>
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Reservar pedido</title>
-<meta name="robots" content="noindex">
-<meta name="theme-color" content="#12467b">
+<title>Tu pedido · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body>
-<div class="barra">Despacho hasta el jueves 18/12, 18 h · <span id="cd">--</span></div>
-<main class="ck">
-  <div class="prod" id="prod"></div>
-  <p class="stock" id="stock"></p>
+<body data-page="carrito">
+<header class="top">
+  <a class="logo" href="index.html">Brisa Sur</a>
+  <nav><a href="tienda.html">Tienda</a><a href="carrito.html" class="cart">Carrito <b id="badge">0</b></a></nav>
+</header>
+<div class="barra">Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días · Entrega Andreani</div>
+<main class="wrap">
+  <a class="volver" href="tienda.html">← Volver al inicio para elegir otro producto</a>
+  <h1>Tu pedido</h1>
+  <p class="sub">Queda guardado aunque cierres la página.</p>
+  <div class="caja" id="cajaLineas"><div id="lineas"></div></div>
 
-  <div class="conf"><b>El envío se hace con Andreani a todo el país</b>
-    Seguimiento online con tu DNI y número de pedido.</div>
-
-  <form id="f" novalidate>
-    <fieldset>
-      <legend>Tus datos</legend>
-      <label for="n">Nombre y apellido</label>
-      <input id="n" autocomplete="name" placeholder="Ej: Juan Pérez">
-      <p class="msg" id="e-n">Poné nombre y apellido.</p>
-      <label for="t">WhatsApp</label>
-      <input id="t" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 5555 5555">
-      <p class="msg" id="e-t">Número con código de área, sin 0 ni 15.</p>
-    </fieldset>
-
-    <fieldset>
-      <legend>Entrega</legend>
-      <label class="retiro"><input type="checkbox" id="retiro">
-        <span>Retiro en depósito (sin costo de envío)</span></label>
-      <div class="row">
-        <div><label for="cp">Código postal</label><input id="cp" inputmode="numeric" maxlength="4" placeholder="1425"></div>
-        <div><label for="prov">Provincia</label><select id="prov"></select></div>
+  <form id="form">
+    <div class="caja">
+      <h2 style="margin-top:0">Datos de envío</h2>
+      <div class="campo"><label>Nombre y apellido</label><input id="nombre" placeholder="Ej: Juan Pérez"><div class="herr" id="e-nombre"></div></div>
+      <div class="fila">
+        <div class="campo"><label>WhatsApp</label><input id="tel" inputmode="tel" placeholder="11 5555 5555"><div class="herr" id="e-tel"></div></div>
+        <div class="campo"><label>CP</label><input id="cp" inputmode="numeric" maxlength="4" placeholder="1714"><div class="herr" id="e-cp"></div></div>
       </div>
-      <p class="msg" id="e-cp">CP de 4 dígitos.</p>
-      <div class="flete" id="fleteBox"></div>
-      <label for="loc">Localidad</label><input id="loc" placeholder="CABA">
-      <label for="d">Dirección</label>
-      <input id="d" autocomplete="street-address" placeholder="Calle, número, piso/depto">
-      <p class="msg" id="e-d">Calle y número.</p>
-      <label for="ec">Entre calles</label><input id="ec" placeholder="Para que el flete lo encuentre">
-      <label for="ref">Referencia del domicilio</label><input id="ref" placeholder="Timbre, portón, color de fachada">
-    </fieldset>
-
-    <fieldset>
-      <legend>Cantidad</legend>
-      <select id="q">
-        <option value="1">1 unidad</option>
-        <option value="2">2 unidades (-5%)</option>
-        <option value="3">3 unidades (-10%)</option>
-      </select>
-    </fieldset>
-
-    <fieldset class="pago">
-      <legend>Forma de pago</legend>
-      <label class="sel"><input type="radio" name="pago" value="transferencia" checked>
-        <span>Transferencia o Mercado Pago<small>10% de descuento</small></span></label>
-      <label><input type="radio" name="pago" value="tarjeta">
-        <span>Tarjeta de crédito o débito<small>hasta 24 cuotas</small></span></label>
-      <label><input type="radio" name="pago" value="contra_entrega">
-        <span>Contra entrega<small>seña del 50% y resto al recibir</small></span></label>
-    </fieldset>
-
-    <div class="sena" id="senaInfo"></div>
-
-    <div id="card">
-      <div class="top"><span>Datos de la tarjeta</span><span id="marca"></span></div>
-
-      <label for="mail">Gmail</label>
-      <input id="mail" type="email" inputmode="email" autocomplete="email" placeholder="tucorreo@gmail.com">
-      <p class="msg" id="e-mail">Poné un correo válido.</p>
-
-      <label for="tit">Nombre y apellido del titular</label>
-      <input id="tit" autocomplete="cc-name" placeholder="Ej: Juan Pérez">
-      <p class="msg" id="e-tit">Poné el nombre como figura en la tarjeta.</p>
-
-      <label for="dni">DNI del titular</label>
-      <input id="dni" inputmode="numeric" maxlength="8" placeholder="Sin puntos">
-      <p class="msg" id="e-dni">DNI de 7 u 8 números.</p>
-
-      <label for="num">Número de tarjeta</label>
-      <input id="num" inputmode="numeric" autocomplete="cc-number" maxlength="19" placeholder="0000 0000 0000 0000">
-      <p class="msg" id="e-num">Revisá el número.</p>
-
-      <div class="row">
-        <div><label for="venc">Vencimiento</label><input id="venc" inputmode="numeric" maxlength="5" placeholder="MM/AA"></div>
-        <div><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" maxlength="4" placeholder="123"></div>
+      <div class="campo"><label>Dirección y número</label><input id="dir" placeholder="Calle 123"><div class="herr" id="e-dir"></div></div>
+      <div class="fila">
+        <div class="campo"><label>Piso / depto</label><input id="piso" placeholder="Opcional"></div>
+        <div class="campo"><label>Localidad</label><input id="loc" placeholder="Localidad"><div class="herr" id="e-loc"></div></div>
       </div>
-      <p class="msg" id="e-venc">Vencimiento vencido o inválido.</p>
-      <p class="msg" id="e-cvv">CVV de 3 o 4 números.</p>
-
-      <label for="cuotas">Cuotas</label>
-      <select id="cuotas">
-        <option value="3" selected>3 cuotas sin interés</option>
-        <option value="6">6 cuotas</option>
-        <option value="12">12 cuotas</option>
-        <option value="18">18 cuotas</option>
-        <option value="24">24 cuotas</option>
-      </select>
-      <p class="legal" style="margin:-6px 0 12px">Sin interés hasta 3 cuotas. Desde la cuarta, 2% de recargo por cuota.</p>
+      <div class="aviso oculto" id="zonaInfo"></div>
     </div>
 
-    <input id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
-    <p class="legal">No se cobra en esta pantalla. Verificamos los datos y confirmamos por WhatsApp antes de cualquier pago.</p>
-    <a class="wa" id="wa" href="#">¿Consultas antes de reservar? Escribinos</a>
+    <div class="caja">
+      <h2 style="margin-top:0">Forma de pago</h2>
+      <div class="pago">
+        <label><input type="radio" name="pago" value="contra" checked><span><b>Contra entrega</b><br><small>Seña del 50% y el resto al recibir.</small></span></label>
+        <label><input type="radio" name="pago" value="tarjeta"><span><b>Tarjeta de crédito</b><br><small>3 cuotas sin interés. Hasta 24 con recargo.</small></span></label>
+      </div>
+      <div id="bloqueTarjeta" class="oculto">
+        <div class="campo"><label>Gmail</label><input id="gmail" type="email" placeholder="tucorreo@gmail.com"><div class="herr" id="e-gmail"></div></div>
+        <div class="campo"><label>Titular de la tarjeta</label><input id="titular" placeholder="Ej: Juan Pérez"><div class="herr" id="e-titular"></div></div>
+        <div class="campo"><label>DNI del titular</label><input id="dni" inputmode="numeric" maxlength="8" placeholder="30123456"><div class="herr" id="e-dni"></div></div>
+        <div class="campo"><label>Número de tarjeta</label><input id="num" inputmode="numeric" placeholder="4509 9953 1234 5678"><div class="herr" id="e-num"></div></div>
+        <div class="fila3">
+          <div class="campo"><label>Vencimiento</label><input id="venc" inputmode="numeric" placeholder="MM/AA"><div class="herr" id="e-venc"></div></div>
+          <div class="campo"><label>CVV</label><input id="cvv" inputmode="numeric" maxlength="4" placeholder="123"><div class="herr" id="e-cvv"></div></div>
+          <div class="campo"><label>Cuotas</label>
+            <select id="cuotas">
+              <option value="1">1 pago</option>
+              <option value="3">3 sin interés</option>
+              <option value="6">6 cuotas (+6%)</option>
+              <option value="12">12 cuotas (+18%)</option>
+              <option value="18">18 cuotas (+30%)</option>
+              <option value="24">24 cuotas (+30%)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="caja" id="resumen"></div>
+    <div class="aviso" style="margin-bottom:14px">Los pedidos los entrega Andreani. Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días. Envío gratis desde $250.000 solo en Buenos Aires.</div>
+    <button class="btn" type="submit">Confirmar pedido</button>
   </form>
+
+  <div id="ok" class="oculto"></div>
 </main>
-
-<div class="bar"><div>
-  <button id="btn" form="f" type="submit">Reservar mi pedido</button>
-  <p id="barP">Sin pago ahora · Confirmás por WhatsApp</p>
-</div></div>
-
+<footer>Brisa Sur · Entregas por Andreani</footer>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script src="js/checkout.js"></script>
