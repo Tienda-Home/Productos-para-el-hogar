@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel · Brisa Sur</title>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body data-page="admin">
+<header class="top">
+  <a class="logo" href="index.html">Brisa Sur · panel</a>
+  <nav><a href="tienda.html">Tienda</a></nav>
+</header>
+<div class="barra">Panel privado · pedidos, estados y facturas</div>
+<main class="wrap">
+  <h1>Pedidos</h1>
+  <div class="caja">
+    <div class="campo"><label>Clave</label><input id="clave" type="password" placeholder="La misma de config.js"></div>
+    <div class="campo"><label>Buscar por código o nombre</label><input id="q" placeholder="BS-XXXXXX o Juan"></div>
+    <button class="btn" id="buscar">Buscar</button>
+  </div>
+  <div id="lista"></div>
+</main>
+<footer>Brisa Sur · panel</footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+const PASOS = ['Pedido recibido', 'Pago acreditado', 'En preparación', 'En camino', 'Entregado'];
+const clave = document.getElementById('clave');
+clave.value = localStorage.getItem('clavePanel') || CFG.clave || '';
+
+function link(seg) { return new URL('pedido.html?seg=' + encodeURIComponent(seg), location.href).href; }
+
+async function buscar() {
+  const lista = document.getElementById('lista');
+  const k = clave.value.trim();
+  if (!k) { lista.innerHTML = '<p class="vacio">Poné la clave.</p>'; return; }
+  localStorage.setItem('clavePanel', k);
+  lista.innerHTML = '<p class="vacio">Buscando...</p>';
+  try {
+    const r = await fetch(CFG.script + '?accion=buscar&clave=' + encodeURIComponent(k) + '&t=' + encodeURIComponent(document.getElementById('q').value.trim()));
+    const j = await r.json();
+    if (!j.ok) { lista.innerHTML = '<p class="vacio">Clave incorrecta.</p>'; return; }
+    if (!j.pedidos.length) { lista.innerHTML = '<p class="vacio">Sin resultados.</p>'; return; }
+    lista.innerHTML = j.pedidos.reverse().map(function (p) {
+      const est = Number(p.estado) || 0;
+      return '<div class="caja"><div class="tot big" style="border:0;margin:0;padding:0;font-size:15px"><span>' + p.codigo + '</span><span>' + money(p.total) + '</span></div>'
+        + '<p class="sub" style="margin:6px 0 10px">' + p.nombre + ' · ' + p.tel + ' · CP ' + p.cp + ' · ' + p.zona + '</p>'
+        + '<div class="campo"><label>Estado</label><select data-est="' + p.codigo + '">' + PASOS.map(function (t, i) {
+            return '<option value="' + i + '"' + (i === est ? ' selected' : '') + '>' + t + '</option>';
+          }).join('') + '</select></div>'
+        + '<div class="campo"><label>Factura (link al PDF subido a facturas/)</label><input data-fac="' + p.codigo + '" value="' + (p.factura || '') + '" placeholder="facturas/' + p.codigo + '.pdf"></div>'
+        + '<div class="fila"><button class="btn" onclick="guardar(\'' + p.codigo + '\')">Guardar</button>'
+        + '<a class="btn sec" href="' + link(p.codigo) + '" target="_blank" rel="noopener">Ver</a></div>'
+        + '<button class="btn sec" style="margin-top:9px" onclick="copiar(\'' + p.codigo + '\',this)">Copiar link para el cliente</button>'
+        + '</div>';
+    }).join('');
+  } catch (e) {
+    lista.innerHTML = '<p class="vacio">No se pudo conectar con la planilla.</p>';
+  }
+}
+
+async function guardar(seg) {
+  const est = document.querySelector('[data-est="' + seg + '"]').value;
+  const fac = document.querySelector('[data-fac="' + seg + '"]').value.trim();
+  await fetch(CFG.script, {
+    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ clave: clave.value.trim(), accion: 'estado', codigo: seg, estado: Number(est), factura: fac })
+  });
+  toast('Guardado');
+}
+
+function copiar(seg, b) {
+  const txt = 'Hola ' + '', t = link(seg);
+  navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar link para el cliente'; }, 1600); });
+}
+
+document.getElementById('buscar').onclick = buscar;
+clave.addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
+document.getElementById('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
