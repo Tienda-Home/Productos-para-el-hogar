@@ -1,360 +1,177 @@
-const $ = id => document.getElementById(id);
-const fmt = v => '$' + Number(v || 0).toLocaleString('es-AR');
-const waLink = t => `https://wa.me/${CFG.wsp}?text=${encodeURIComponent(t)}`;
+function money(n) { return '$' + Number(n).toLocaleString('es-AR'); }
+function leer() { try { return JSON.parse(localStorage.getItem('carrito')) || []; } catch (e) { return []; } }
+function guardar(c) { localStorage.setItem('carrito', JSON.stringify(c)); pintarBadge(); }
+function prod(id) { return PRODUCTOS.find(p => p.id === id); }
+function precioUnit(p, c) { if (c >= 3) return Math.round(p.precio * 0.9); if (c === 2) return Math.round(p.precio * 0.95); return p.precio; }
+function agregar(id, c) {
+  c = c || 1;
+  const car = leer();
+  const l = car.find(i => i.id === id);
+  if (l) l.cant = Math.min(6, l.cant + c); else car.push({ id: id, cant: Math.min(6, c) });
+  guardar(car);
+  toast('Agregado al carrito');
+}
+function quitar(id) { guardar(leer().filter(i => i.id !== id)); if (document.getElementById('lineas')) initCarrito(); }
+function cant(id, v) { const car = leer(); const l = car.find(i => i.id === id); if (!l) return; l.cant = Math.max(1, Math.min(6, v)); guardar(car); initCarrito(); }
+function pintarBadge() {
+  const n = leer().reduce((a, i) => a + i.cant, 0);
+  document.querySelectorAll('#badge').forEach(b => b.textContent = n);
+}
+function toast(t) {
+  const d = document.createElement('div');
+  d.className = 'toast'; d.textContent = t;
+  document.body.appendChild(d);
+  requestAnimationFrame(() => d.classList.add('on'));
+  setTimeout(() => { d.classList.remove('on'); setTimeout(() => d.remove(), 300); }, 1900);
+}
+const FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#e9eff6"/><text x="200" y="205" font-family="sans-serif" font-size="18" fill="#8fa4ba" text-anchor="middle">Foto</text></svg>');
 
-const FOTO = "data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 600'%3E%3Crect fill='%23e8eef5' width='800' height='600'/%3E%3Ctext x='400' y='305' font-family='sans-serif' font-size='30' fill='%23a9b8c9' text-anchor='middle'%3EFoto%3C/text%3E%3C/svg%3E";
-
-const normTel = r => {
-  let d = String(r || '').replace(/\D/g, '').replace(/^0/, '').replace(/^(\d{2,4})15/, '$1');
-  if (!d.startsWith('549')) d = '549' + d;
-  return d;
-};
-
-const b64 = o => btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o))))
-  .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-
-const b64dec = s => {
-  let x = String(s).replace(/-/g, '+').replace(/_/g, '/');
-  while (x.length % 4) x += '=';
-  const bin = atob(x);
-  return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0)));
-};
-
-function arrancarContador(el) {
-  if (!el) return;
-  const corte = new Date(CFG.corte).getTime();
-  const tick = () => {
-    const d = corte - Date.now();
-    if (d < 0) { el.textContent = 'cerrado'; return; }
-    el.textContent = `${Math.floor(d / 36e5)} h ${String(Math.floor(d % 36e5 / 6e4)).padStart(2,'0')} m ${String(Math.floor(d % 6e4 / 1e3)).padStart(2,'0')} s`;
-  };
-  tick(); setInterval(tick, 1000);
+function ficha(p) {
+  const bajo = p.stock <= 5;
+  return '<article class="card">'
+    + '<a href="producto.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy" onerror="this.src=FOTO"></a>'
+    + '<span class="stock' + (bajo ? ' bajo' : '') + '">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
+    + '<a class="nom" href="producto.html?id=' + p.id + '">' + p.nombre + '</a>'
+    + '<div class="pre">' + money(p.precio) + '<small>3 y 6 cuotas</small></div>'
+    + '<div style="padding:0 10px 10px;margin-top:auto"><button class="btn" onclick="agregar(' + p.id + ')">Agregar</button></div>'
+    + '</article>';
 }
 
-const stockDe = slug => Number(localStorage.getItem('stock_' + slug) ?? (PRODUCTOS[slug]?.s ?? 0));
-const bajarStock = slug => localStorage.setItem('stock_' + slug, Math.max(0, stockDe(slug) - 1));
-
-/* fletes por zona */
-window.ZONA = {
-  'CABA':'ba','Buenos Aires (GBA)':'ba','Buenos Aires (interior)':'ba',
-  'Santa Fe':'ba','Entre Ríos':'ba','Córdoba':'ba','La Pampa':'ba','San Luis':'ba',
-  'Neuquén':'sur','Río Negro':'sur','Chubut':'sur','Santa Cruz':'sur','Tierra del Fuego':'sur',
-  'Mendoza':'norte','San Juan':'norte','La Rioja':'norte','Catamarca':'norte','Tucumán':'norte',
-  'Santiago del Estero':'norte','Salta':'norte','Jujuy':'norte','Chaco':'norte',
-  'Formosa':'norte','Corrientes':'norte','Misiones':'norte'
-};
-const PRECIO = { ba:15500, sur:27500, norte:32500 };
-const NOMBRE = { ba:'Buenos Aires', sur:'Sur del país', norte:'Norte del país' };
-
-function fleteDe(prov, subtotal) {
-  const z = ZONA[prov];
-  if (!z) return null;
-  if (CFG.gratisDesde && subtotal >= CFG.gratisDesde && z === 'ba') return 0;
-  return PRECIO[z];
+function initHome() {
+  document.getElementById('cats').innerHTML = CATEGORIAS.map(c =>
+    '<a class="card" style="padding:16px;text-align:center;font-weight:700" href="' + c.id + '.html">' + c.nombre + '</a>').join('');
+  document.getElementById('destacados').innerHTML = PRODUCTOS.slice(0, 8).map(ficha).join('');
 }
 
-function provinciaDeCp(cp) {
-  if (!/^\d{4}$/.test(cp)) return '';
-  const n = +cp;
-  if (n >= 1000 && n <= 1499) return 'CABA';
-  if (n >= 1500 && n <= 1999) return 'Buenos Aires (GBA)';
-  switch (cp[0]) {
-    case '2': return 'Santa Fe';
-    case '3': return 'Entre Ríos';
-    case '4': return 'Salta';
-    case '5': return 'Córdoba';
-    case '6': case '7': return 'Buenos Aires (interior)';
-    case '8': return 'Río Negro';
-    case '9': return 'Santa Cruz';
-  }
-  return '';
+function initTienda() {
+  const cats = [{ id: '', nombre: 'Todo' }].concat(CATEGORIAS);
+  document.getElementById('filtro').innerHTML = cats.map(c =>
+    '<a class="' + (c.id === '' ? 'on' : '') + '" href="' + (c.id ? c.id + '.html' : 'tienda.html') + '">' + c.nombre + '</a>').join('');
+  document.getElementById('grid').innerHTML = PRODUCTOS.map(ficha).join('');
 }
 
-const opcionesProv = sel => Object.keys(ZONA)
-  .map(p => `<option value="${p}"${p === sel ? ' selected' : ''}>${p}</option>`).join('');
-
-function montarEnvio(cont, slug) {
-  const p = PRODUCTOS[slug];
-  cont.innerHTML = `<label for="env-${slug}">Envío a</label>
-    <select id="env-${slug}"><option value="">Elegí provincia</option>${opcionesProv()}</select>
-    <p class="envio-out" aria-live="polite"></p>`;
-  const sel = cont.querySelector('select');
-  const out = cont.querySelector('.envio-out');
-  sel.addEventListener('change', () => {
-    const f = fleteDe(sel.value, p.p);
-    if (f === null) { out.innerHTML = ''; return; }
-    out.innerHTML = f === 0
-      ? `<b class="gratis">Envío gratis</b> · total <b>${fmt(p.p)}</b>`
-      : `<b>${fmt(f)}</b> de envío a ${NOMBRE[ZONA[sel.value]]} · total <b>${fmt(p.p + f)}</b>`;
-  });
+function initCategoria(cat) {
+  const c = CATEGORIAS.find(x => x.id === cat);
+  if (c) document.getElementById('titulo').textContent = c.nombre;
+  document.getElementById('grid').innerHTML = PRODUCTOS.filter(p => p.cat === cat).map(ficha).join('');
 }
 
-/* fichas */
-function prepararFichas() {
-  document.querySelectorAll('.badge[data-slug]').forEach(b => {
-    const n = stockDe(b.dataset.slug);
-    b.textContent = n > 0 ? `Quedan ${n}` : 'Sin stock';
-    if (!n) {
-      b.classList.add('agot');
-      const btn = b.closest('.ficha').querySelector('.btn');
-      if (btn) { btn.classList.add('off'); btn.textContent = 'Anotarme en la lista'; }
-    }
-  });
-  document.querySelectorAll('[data-envio]').forEach(c => montarEnvio(c, c.dataset.envio));
-  document.querySelectorAll('[data-precio]').forEach(p => {
-    const d = PRODUCTOS[p.dataset.precio];
-    p.innerHTML = `<s>${fmt(d.a)}</s> <strong>${fmt(d.p)}</strong>
-      <em>${Math.round((1 - d.p / d.a) * 100)}% off</em>`;
-  });
-  const tot = $('tot');
-  if (tot) tot.textContent = Object.keys(PRODUCTOS)
-    .filter(k => PRODUCTOS[k].cat === 'impulso').reduce((a, k) => a + stockDe(k), 0);
+function initProducto() {
+  const id = parseInt(new URLSearchParams(location.search).get('id'), 10);
+  const p = prod(id);
+  const box = document.getElementById('detalle');
+  if (!p) { box.innerHTML = '<p class="vacio">Producto no encontrado.</p>'; return; }
+  document.title = p.nombre + ' · ' + CFG.tienda;
+  const bajo = p.stock <= 5;
+  box.innerHTML = '<img src="' + p.img + '" alt="' + p.nombre + '" onerror="this.src=FOTO" style="width:100%;border-radius:14px;aspect-ratio:1;object-fit:cover;background:#e9eff6">'
+    + '<h1>' + p.nombre + '</h1>'
+    + '<span class="stock' + (bajo ? ' bajo' : '') + '" style="margin:0">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
+    + '<div class="pre" style="font-size:26px;margin:10px 0">' + money(p.precio) + '</div>'
+    + '<div class="aviso">3 y 6 cuotas sin interés. Envío a Buenos Aires ' + money(PRECIO.ba) + ' en 24 a 48 h. Sur ' + money(PRECIO.sur) + ' y Norte ' + money(PRECIO.norte) + ' en 3 a 6 días. Los pedidos los entrega Andreani.</div>'
+    + '<div style="margin-top:14px"><button class="btn" onclick="agregar(' + p.id + ');location.href=\'carrito.html\'">Agregar y ver carrito</button></div>';
 }
 
-/* categorías */
-function initCategoria() {
-  const cont = $('lista');
-  const cat = cont.dataset.cat;
-  Object.entries(PRODUCTOS).filter(([, p]) => p.cat === cat).forEach(([slug, p]) => {
-    const art = document.createElement('article');
-    art.className = 'ficha'; art.id = slug;
-    art.innerHTML = `<img class="ph" src="${p.img}" alt="${p.n}" data-fallback loading="lazy" decoding="async" width="800" height="600">
-      <span class="badge" data-slug="${slug}"></span>
-      <h3>${p.n}</h3>
-      <p class="porque">${p.d}</p>
-      <ul class="detalles">${p.det.map(x => `<li>${x}</li>`).join('')}</ul>
-      <p class="precio"><s>${fmt(p.a)}</s> <strong>${fmt(p.p)}</strong>
-        <em>${Math.round((1 - p.p / p.a) * 100)}% off</em></p>
-      <div class="envio" data-envio="${slug}"></div>
-      <a class="btn" href="pedido.html?p=${slug}">Reservar</a>`;
-    cont.appendChild(art);
-  });
-  prepararFichas();
-  if ($('flot')) $('flot').href = waLink(`Hola, tengo una consulta por ${cat}.`);
+function datosEnvio() {
+  const cpEl = document.getElementById('cp');
+  const cp = cpEl ? cpEl.value : '';
+  return { cp: cp, zona: zonaDeCp(cp) };
 }
 
-/* seguimiento */
-function initSeguimiento() {
-  const CLAVE_API = 'portal_api';
-  let datos = [], temporizador = null, api = '';
-
-  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
-    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
-  const norm = s => String(s ?? '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim();
-  const soloDig = s => String(s ?? '').replace(/\D/g,'');
-
-  const normalizar = d => ({
-    cliente: d.cliente || '', telefono: d.telefono || '', producto: d.producto || '',
-    fecha: d.fecha || '', direccion: d.direccion || '', localidad: d.localidad || '',
-    seguimiento: d.seguimiento || '', estado: d.estado || 'Pendiente'
-  });
-
-  const fmtFecha = f => {
-    if (!f) return '—';
-    const p = String(f).split('-');
-    return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : f;
-  };
-
-  function jsonp(url) {
-    return new Promise((res, rej) => {
-      const cb = 'cb' + Math.random().toString(36).slice(2);
-      const s = document.createElement('script');
-      const fin = () => { try { delete window[cb]; } catch (e) { window[cb] = undefined; } s.remove(); };
-      window[cb] = d => { res(d); fin(); };
-      s.src = url + (url.includes('?') ? '&' : '?') + 'prefix=' + cb;
-      s.onerror = () => { rej(new Error('jsonp')); fin(); };
-      document.body.appendChild(s);
-      setTimeout(() => { if (window[cb]) { rej(new Error('timeout')); fin(); } }, 12000);
-    });
+function initCarrito() {
+  const car = leer();
+  const box = document.getElementById('lineas');
+  if (!car.length) {
+    box.innerHTML = '<div class="vacio">Tu carrito está vacío.<br><br><a class="btn mini" href="tienda.html">Ver productos</a></div>';
+  } else {
+    box.innerHTML = car.map(i => {
+      const p = prod(i.id);
+      if (!p) return '';
+      return '<div class="lin"><img src="' + p.img + '" onerror="this.src=FOTO">'
+        + '<div class="info"><b>' + p.nombre + '</b><span style="font-size:12.5px;color:#61748a">' + money(precioUnit(p, i.cant)) + ' c/u</span></div>'
+        + '<div class="cant"><button onclick="cant(' + p.id + ',' + (i.cant - 1) + ')">-</button><span>' + i.cant + '</span><button onclick="cant(' + p.id + ',' + (i.cant + 1) + ')">+</button></div>'
+        + '<button class="x" onclick="quitar(' + p.id + ')">Quitar</button></div>';
+    }).join('');
   }
-
-  const guardar = l => { try { localStorage.setItem('portal_datos', JSON.stringify(l)); } catch (e) {} };
-  const leerLocal = () => { try { return JSON.parse(localStorage.getItem('portal_datos')) || []; } catch (e) { return []; } };
-
-  async function traerRemoto() {
-    if (!api) return false;
-    try {
-      const j = await jsonp(api + '?accion=listar');
-      if (j && j.ok && j.pedidos) {
-        datos = j.pedidos.map(normalizar).filter(d => d.cliente || d.seguimiento);
-        guardar(datos); return true;
-      }
-    } catch (e) {}
-    try {
-      const r = await fetch(api + '?accion=listar');
-      const j = await r.json();
-      if (j && j.ok && j.pedidos) {
-        datos = j.pedidos.map(normalizar).filter(d => d.cliente || d.seguimiento);
-        guardar(datos); return true;
-      }
-    } catch (e2) {}
-    return false;
-  }
-
-  async function cargar() {
-    $('fuente').textContent = 'Actualizando...';
-    if (await traerRemoto()) { $('fuente').textContent = 'Datos en vivo'; return; }
-    datos = leerLocal().map(normalizar);
-    $('fuente').textContent = api ? 'Sin conexión · datos guardados' : 'Datos locales';
-  }
-
-  async function buscarRemoto(q) {
-    const u = new URL(api);
-    u.searchParams.set('accion', 'buscar');
-    u.searchParams.set('q', q);
-    const r = await fetch(u);
-    const j = await r.json();
-    if (!j || !j.ok) throw new Error('api');
-    return (j.pedidos || []).map(normalizar);
-  }
-
-  function buscarLocal(q) {
-    const nq = norm(q), dq = soloDig(q);
-    if (!nq && !dq) return [];
-    return datos.filter(d =>
-      (dq.length >= 3 && soloDig(d.seguimiento).includes(dq)) ||
-      (dq.length >= 6 && soloDig(d.telefono).includes(dq)) ||
-      (nq && norm(d.cliente).includes(nq)));
-  }
-
-  const claseEstado = e => {
-    const n = norm(e);
-    if (n.includes('entreg')) return 'entregado';
-    if (n.includes('transit') || n.includes('camino') || n.includes('repart') || n.includes('despach')) return 'transito';
-    return 'pendiente';
-  };
-
-  function pasos(estado) {
-    const c = claseEstado(estado);
-    const base = [
-      { t: 'Pedido registrado', s: 'Recibimos los datos del envío.' },
-      { t: 'En camino', s: 'Tu pedido está en tránsito hacia el domicilio.' },
-      { t: 'Entregado', s: 'El pedido fue entregado.' }
-    ];
-    return base.map((p, i) => {
-      let st = 'pending';
-      if (c === 'entregado') st = 'done';
-      else if (c === 'transito') st = i === 0 ? 'done' : (i === 1 ? 'current' : 'pending');
-      else st = i === 0 ? 'current' : 'pending';
-      return { t: p.t, s: p.s, st };
-    });
-  }
-
-  const fila = (k, v, extra) => `<div class="dato"><span>${esc(k)}</span><b>${esc(v)}${extra || ''}</b></div>`;
-
-  function cardHTML(d) {
-    const c = claseEstado(d.estado);
-    const entregado = c === 'entregado';
-    const demora = !entregado && d.fecha && new Date(d.fecha + 'T23:59:59') < new Date();
-    const t = pasos(d.estado).map(p =>
-      `<li class="${p.st}"><strong>${esc(p.t)}</strong><small>${esc(p.s)}</small></li>`).join('');
-    return `<article class="tarjeta">
-      <div class="th"><div><span class="etq">N.º de pedido</span>
-      <strong class="seg">${esc(d.seguimiento || 'Sin número')}</strong></div>
-      <span class="chip ${c}">${esc(d.estado)}</span></div>
-      <ol class="timeline">${t}</ol>
-      <div class="datos">
-        ${fila('Cliente', d.cliente || '—')}
-        ${fila('Producto', d.producto || '—')}
-        ${fila(entregado ? 'Entregado el' : 'Entrega estimada', fmtFecha(d.fecha),
-               demora ? ' <span class="alerta">Demorado</span>' : '')}
-        ${fila('Dirección', (d.direccion || '—') + (d.localidad ? ', ' + d.localidad : ''))}
-        ${fila('Teléfono', d.telefono || '—')}
-      </div></article>`;
-  }
-
-  async function renderResultado(q) {
-    const cont = $('resultado');
-    if (!q) {
-      cont.innerHTML = `<div class="caja vacio"><span class="ico">📦</span>
-        <h3>Consultá tu envío</h3><p>Escribí tu número de pedido en el buscador de arriba.</p></div>`;
-      return;
-    }
-    let lista;
-    try { lista = await buscarRemoto(q); } catch (e) { lista = buscarLocal(q); }
-    if (!lista.length) {
-      cont.innerHTML = `<div class="caja vacio"><span class="ico">📦</span>
-        <h3>No encontramos ese pedido</h3>
-        <p>Revisá el número o probá con tu teléfono.
-        <a href="https://wa.me/${CFG.wsp}">Escribinos por WhatsApp</a>.</p></div>`;
-      return;
-    }
-    cont.innerHTML = lista.map(cardHTML).join('');
-  }
-
-  const qs = new URLSearchParams(location.search);
-  const apiParam = qs.get('api');
-  if (apiParam) { api = apiParam; localStorage.setItem(CLAVE_API, api); }
-  else api = localStorage.getItem(CLAVE_API) || CFG.script || '';
-
-  $('formBuscar').addEventListener('submit', ev => { ev.preventDefault(); renderResultado($('q').value.trim()); });
-  $('q').addEventListener('input', function () {
-    clearTimeout(temporizador);
-    const v = this.value.trim();
-    temporizador = setTimeout(() => renderResultado(v), 250);
-  });
-  $('btnActualizar').addEventListener('click', async () => {
-    await cargar(); renderResultado($('q').value.trim());
-  });
-
-  let pre = qs.get('seg') || '';
-  if (!pre && qs.get('d')) {
-    try {
-      const o = JSON.parse(b64dec(qs.get('d')));
-      const arr = Array.isArray(o) ? o : [o];
-      datos = arr.map(normalizar).concat(datos);
-      pre = arr[0]?.seguimiento || '';
-    } catch (e) {}
-  }
-
-  (async () => {
-    await cargar();
-    if (pre) { $('q').value = pre; renderResultado(pre); }
-    else renderResultado('');
-    setInterval(async () => {
-      if (document.visibilityState === 'visible' && $('q').value.trim()) {
-        await cargar(); renderResultado($('q').value.trim());
-      }
-    }, 60000);
-  })();
+  pintarTotales();
 }
 
-/* gracias */
-function initGracias() {
-  const d = JSON.parse(sessionStorage.getItem('pedido') || '{}');
-  let html = `<div><span>Pedido</span><b>${d.pedido || '-'}</b></div>
-    <div><span>Producto</span><b>${d.producto || '-'} x${d.cantidad || 1}</b></div>
-    <div><span>Total</span><b>${fmt(d.total)}</b></div>
-    <div><span>Flete</span><b>${d.retiro ? 'retiro en depósito' : fmt(d.flete)}</b></div>`;
-  if (d.sena) html += `<div><span>Seña 50%</span><b>${fmt(d.sena)}</b></div>
-    <div><span>Al recibir</span><b>${fmt(d.total - d.sena)}</b></div>`;
-  $('box').innerHTML = html;
-  if (d.segLink) $('seg').href = d.segLink;
-  $('wsp').href = waLink(`Hola, soy ${d.nombre || ''}, reservé el pedido ${d.pedido || ''}.`);
+function pintarTotales() {
+  const car = leer();
+  let sub = 0, aho = 0;
+  car.forEach(i => {
+    const p = prod(i.id);
+    if (!p) return;
+    sub += precioUnit(p, i.cant) * i.cant;
+    aho += (p.precio - precioUnit(p, i.cant)) * i.cant;
+  });
+  const d = datosEnvio();
+  const envio = d.zona ? (d.zona === 'ba' && sub >= CFG.desde ? 0 : PRECIO[d.zona]) : 0;
+  const selCuo = document.getElementById('cuotas');
+  const cuotas = selCuo ? parseInt(selCuo.value, 10) : 1;
+  const pago = (document.querySelector('input[name="pago"]:checked') || {}).value || 'contra';
+  const rec = pago === 'tarjeta' ? Math.min(Math.max(cuotas - 3, 0) * 2, 30) : 0;
+  const recargo = Math.round(sub * rec / 100);
+  const total = sub + envio + recargo;
+
+  const info = document.getElementById('zonaInfo');
+  if (info) {
+    if (!d.zona && d.cp.length >= 4) { info.className = 'aviso'; info.textContent = 'CP fuera de rango. Revisalo.'; }
+    else if (d.zona) {
+      info.className = 'aviso';
+      info.innerHTML = 'Zona <b>' + ETIQUETA[d.zona] + '</b> · Envío ' + (envio === 0 ? '<b>gratis</b>' : money(envio)) + ' · Demora <b>' + DEMORA[d.zona] + '</b>.<br>Los pedidos los entrega Andreani.';
+    } else { info.className = 'aviso oculto'; info.textContent = ''; }
+  }
+
+  const r = document.getElementById('resumen');
+  if (!r) return;
+  if (!car.length) { r.innerHTML = '<span class="sub">Sin productos.</span>'; return; }
+  let h = '<div class="tot"><span>Subtotal</span><span>' + money(sub) + '</span></div>';
+  if (aho > 0) h += '<div class="tot des"><span>Ahorro por cantidad</span><span>-' + money(aho) + '</span></div>';
+  h += '<div class="tot"><span>Envío</span><span>' + (d.zona ? (envio === 0 ? 'Gratis' : money(envio)) : 'Poné tu CP') + '</span></div>';
+  if (d.zona) h += '<div class="tot"><span>Demora</span><span>' + DEMORA[d.zona] + '</span></div>';
+  if (recargo > 0) h += '<div class="tot"><span>Recargo ' + cuotas + ' cuotas (' + rec + '%)</span><span>' + money(recargo) + '</span></div>';
+  h += '<div class="tot big"><span>Total</span><span>' + money(total) + '</span></div>';
+  if (pago === 'tarjeta' && cuotas > 1) h += '<div class="tot"><span>' + cuotas + ' cuotas de</span><span>' + money(Math.round(total / cuotas)) + '</span></div>';
+  if (pago === 'contra') h += '<div class="tot"><span>Seña del 50%</span><span>' + money(Math.round(total / 2)) + '</span></div>';
+  r.innerHTML = h;
 }
 
-/* arrepentimiento */
-function initArrepentimiento() {
-  $('f').addEventListener('submit', e => {
-    e.preventDefault();
-    const t = ['ARREPENTIMIENTO', '', 'Pedido: ' + $('p').value, 'Nombre: ' + $('n').value,
-      'Motivo: ' + $('m').value, 'Detalle: ' + ($('d').value || '-')].join('\n');
-    fetch(`https://api.telegram.org/bot${CFG.bot}/sendMessage`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CFG.chat, text: t })
-    }).finally(() => location.href = waLink('Hola, pedí una devolución por el pedido ' + $('p').value));
-  });
+function initPedido() {
+  const q = new URLSearchParams(location.search);
+  const seg = q.get('seg');
+  const d = q.get('d');
+  const box = document.getElementById('seg');
+  if (!seg) { box.innerHTML = '<p class="vacio">Falta el código de seguimiento.</p>'; return; }
+  let datos = {};
+  try { datos = JSON.parse(decodeURIComponent(atob(d))); } catch (e) { datos = {}; }
+  document.getElementById('codigo').textContent = seg;
+  const pasos = ['Recibido', 'En preparación', 'En camino', 'Entregado'];
+  const actual = datos.estado || 0;
+  box.innerHTML = pasos.map((t, i) =>
+    '<div class="paso' + (i <= actual ? ' on' : '') + '"><b>' + (i + 1) + '</b><span>' + t + '</span></div>').join('');
+  if (datos.items) {
+    document.getElementById('det').innerHTML = datos.items.map(i =>
+      '<div class="tot"><span>' + i.nombre + ' x' + i.cant + '</span><span>' + money(i.precio * i.cant) + '</span></div>').join('')
+      + '<div class="tot big"><span>Total</span><span>' + money(datos.total) + '</span></div>';
+  }
+  if (CFG.script.indexOf('PEGAR') === -1) {
+    fetch(CFG.script + '?accion=uno&clave=' + encodeURIComponent(CFG.clave) + '&codigo=' + encodeURIComponent(seg))
+      .then(r => r.json()).then(j => {
+        if (j && j.pedido && typeof j.pedido.estado === 'number') {
+          const a = j.pedido.estado;
+          box.innerHTML = pasos.map((t, i) => '<div class="paso' + (i <= a ? ' on' : '') + '"><b>' + (i + 1) + '</b><span>' + t + '</span></div>').join('');
+        }
+      }).catch(() => {});
+  }
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  arrancarContador($('cd'));
-  document.querySelectorAll('img[data-fallback]').forEach(img => {
-    img.addEventListener('error', () => { img.src = FOTO; }, { once: true });
-  });
-  if (document.querySelector('.ficha')) prepararFichas();
-  if ($('lista')) initCategoria();
-  if ($('formBuscar')) initSeguimiento();
-  if ($('box')) initGracias();
-  if ($('m') && $('p')) initArrepentimiento();
-  if ($('flot') && !$('lista')) $('flot').href = waLink('Hola, tengo una consulta por el artículo.');
+document.addEventListener('DOMContentLoaded', function () {
+  pintarBadge();
+  const pg = document.body.dataset.page;
+  if (pg === 'home') initHome();
+  if (pg === 'tienda') initTienda();
+  if (pg === 'cat') initCategoria(document.body.dataset.cat);
+  if (pg === 'producto') initProducto();
+  if (pg === 'carrito') initCarrito();
+  if (pg === 'pedido') initPedido();
 });
