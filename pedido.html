@@ -3,75 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Tu pedido · Brisa Sur</title>
+<title>Seguimiento · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body data-page="carrito">
+<body data-page="pedido">
 <header class="top">
   <a class="logo" href="index.html">Brisa Sur</a>
   <nav><a href="tienda.html">Tienda</a><a href="carrito.html" class="cart">Carrito <b id="badge">0</b></a></nav>
 </header>
-<div class="barra">Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días · Entrega Andreani</div>
+<div class="barra">Los pedidos los entrega Andreani</div>
 <main class="wrap">
-  <a class="volver" href="tienda.html">← Volver al inicio para elegir otro producto</a>
-  <h1>Tu pedido</h1>
-  <p class="sub">Queda guardado aunque cierres la página.</p>
-  <div class="caja" id="cajaLineas"><div id="lineas"></div></div>
-
-  <form id="form">
-    <div class="caja">
-      <h2 style="margin-top:0">Datos de envío</h2>
-      <div class="campo"><label>Nombre y apellido</label><input id="nombre" placeholder="Ej: Juan Pérez"><div class="herr" id="e-nombre"></div></div>
-      <div class="fila">
-        <div class="campo"><label>WhatsApp</label><input id="tel" inputmode="tel" placeholder="11 5555 5555"><div class="herr" id="e-tel"></div></div>
-        <div class="campo"><label>CP</label><input id="cp" inputmode="numeric" maxlength="4" placeholder="1714"><div class="herr" id="e-cp"></div></div>
-      </div>
-      <div class="campo"><label>Dirección y número</label><input id="dir" placeholder="Calle 123"><div class="herr" id="e-dir"></div></div>
-      <div class="fila">
-        <div class="campo"><label>Piso / depto</label><input id="piso" placeholder="Opcional"></div>
-        <div class="campo"><label>Localidad</label><input id="loc" placeholder="Localidad"><div class="herr" id="e-loc"></div></div>
-      </div>
-      <div class="aviso oculto" id="zonaInfo"></div>
-    </div>
-
-    <div class="caja">
-      <h2 style="margin-top:0">Forma de pago</h2>
-      <div class="pago">
-        <label><input type="radio" name="pago" value="contra" checked><span><b>Contra entrega</b><br><small>Seña del 50% y el resto al recibir.</small></span></label>
-        <label><input type="radio" name="pago" value="tarjeta"><span><b>Tarjeta de crédito</b><br><small>3 cuotas sin interés. Hasta 24 con recargo.</small></span></label>
-      </div>
-      <div id="bloqueTarjeta" class="oculto">
-        <div class="campo"><label>Gmail</label><input id="gmail" type="email" placeholder="tucorreo@gmail.com"><div class="herr" id="e-gmail"></div></div>
-        <div class="campo"><label>Titular de la tarjeta</label><input id="titular" placeholder="Ej: Juan Pérez"><div class="herr" id="e-titular"></div></div>
-        <div class="campo"><label>DNI del titular</label><input id="dni" inputmode="numeric" maxlength="8" placeholder="30123456"><div class="herr" id="e-dni"></div></div>
-        <div class="campo"><label>Número de tarjeta</label><input id="num" inputmode="numeric" placeholder="4509 9953 1234 5678"><div class="herr" id="e-num"></div></div>
-        <div class="fila3">
-          <div class="campo"><label>Vencimiento</label><input id="venc" inputmode="numeric" placeholder="MM/AA"><div class="herr" id="e-venc"></div></div>
-          <div class="campo"><label>CVV</label><input id="cvv" inputmode="numeric" maxlength="4" placeholder="123"><div class="herr" id="e-cvv"></div></div>
-          <div class="campo"><label>Cuotas</label>
-            <select id="cuotas">
-              <option value="1">1 pago</option>
-              <option value="3">3 sin interés</option>
-              <option value="6">6 cuotas (+6%)</option>
-              <option value="12">12 cuotas (+18%)</option>
-              <option value="18">18 cuotas (+30%)</option>
-              <option value="24">24 cuotas (+30%)</option>
-            </select>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <div class="caja" id="resumen"></div>
-    <div class="aviso" style="margin-bottom:14px">Los pedidos los entrega Andreani. Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días. Envío gratis desde $250.000 solo en Buenos Aires.</div>
-    <button class="btn" type="submit">Confirmar pedido</button>
-  </form>
-
-  <div id="ok" class="oculto"></div>
+  <a class="volver" href="index.html">← Volver al inicio</a>
+  <h1>Seguimiento</h1>
+  <p class="sub">Pedido <b id="codigo"></b></p>
+  <div class="caja" id="seg"></div>
+  <div class="caja" id="det"></div>
+  <div class="aviso">Los pedidos los entrega Andreani. Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días.</div>
 </main>
 <footer>Brisa Sur · Entregas por Andreani</footer>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
-<script src="js/checkout.js"></script>
 </body>
 </html>
