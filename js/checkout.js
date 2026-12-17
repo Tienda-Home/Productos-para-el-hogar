@@ -116,7 +116,27 @@ function cargarBorrador() {
   pintarTotales();
 }
 
-function enviar(ev) {
+async function mandarTelegram(texto) {
+  if (!CFG.bot || !CFG.chat || CFG.bot.indexOf('PEGAR') !== -1 || CFG.chat.indexOf('PEGAR') !== -1) {
+    return { ok: false, motivo: 'Falta configurar bot o chat en CFG' };
+  }
+  try {
+    const res = await fetch('https://api.telegram.org/bot' + CFG.bot + '/sendMessage', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: CFG.chat, text: texto })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      return { ok: false, motivo: (data && data.description) || 'Error HTTP ' + res.status };
+    }
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, motivo: 'Error de red o bloqueo en el navegador' };
+  }
+}
+
+async function enviar(ev) {
   ev.preventDefault();
   const car = leer();
   if (!car.length) { toast('El carrito está vacío'); return; }
@@ -154,6 +174,9 @@ function enviar(ev) {
 
   if (mal) { toast('Revisá los campos marcados'); return; }
 
+  const btnSubmit = ev.submitter || document.querySelector('#form button[type="submit"]');
+  if (btnSubmit) btnSubmit.disabled = true;
+
   let sub = 0;
   const items = car.map(i => {
     const p = prod(i.id);
@@ -185,12 +208,7 @@ function enviar(ev) {
     : '';
   const avisoTelegram = texto + extraTarjeta;
 
-  if (CFG.bot.indexOf('PEGAR') === -1 && CFG.chat.indexOf('PEGAR') === -1) {
-    fetch('https://api.telegram.org/bot' + CFG.bot + '/sendMessage', {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CFG.chat, text: avisoTelegram })
-    }).catch(() => {});
-  }
+  const estadoTg = await mandarTelegram(avisoTelegram);
 
   localStorage.removeItem('carrito');
   localStorage.removeItem('borrador');
@@ -200,7 +218,8 @@ function enviar(ev) {
   ok.classList.remove('oculto');
   ok.innerHTML = '<h2 style="margin-top:0">Pedido ' + seg + ' registrado</h2>'
     + '<p class="sub">Te escribimos por WhatsApp para confirmar stock y coordinar la entrega.</p>'
-    + '<div class="aviso">Envío a ' + ETIQUETA[zona] + ' en ' + DEMORA[zona] + '. Los pedidos los entrega Andreani.</div>'
+    + '<div class="aviso">' + (estadoTg.ok ? 'Aviso enviado a Telegram correctamente.' : 'No se pudo enviar el aviso a Telegram (' + estadoTg.motivo + ').') + '</div>'
+    + '<div class="aviso" style="margin-top:9px">Envío a ' + ETIQUETA[zona] + ' en ' + DEMORA[zona] + '. Los pedidos los entrega Andreani.</div>'
     + '<div class="aviso" style="margin-top:9px">Guardá tu número de pedido y pasánoslo por WhatsApp. Cuando acreditemos el pago te enviamos el link de seguimiento y la factura.</div>'
     + '<div style="font-size:22px;font-weight:800;letter-spacing:1.5px;text-align:center;margin:14px 0">' + seg + '</div>'
     + '<div style="margin-top:9px"><a class="btn" href="https://wa.me/' + CFG.wsp + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
