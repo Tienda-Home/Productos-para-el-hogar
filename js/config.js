@@ -3,7 +3,7 @@ const CFG = {
   tienda: 'Brisa Sur',
   bot: '9233183719:AAE8cPT1ukjwyfy-p4wbz3Oc0M9zkoOGsLE',
   chat: '7524834601',
-  wsp: '5491100000000',
+  wsp: '5492246591829',
   script: 'PEGAR_URL_DEL_APPS_SCRIPT',
   clave: 'PEGAR_CLAVE_SECRETA',
   desde: 250000
