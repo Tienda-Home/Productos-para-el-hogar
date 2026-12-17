@@ -26,10 +26,39 @@ function toast(t) {
 }
 const FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#e9eff6"/><text x="200" y="205" font-family="sans-serif" font-size="18" fill="#8fa4ba" text-anchor="middle">Foto</text></svg>');
 
+function abrirModalProducto(id) {
+  const p = prod(id);
+  const modal = document.getElementById('bsModal');
+  if (!p || !modal) return;
+  document.getElementById('bsModalImg').src = p.img || FOTO;
+  document.getElementById('bsModalImg').alt = p.nombre;
+  document.getElementById('bsModalTitulo').textContent = p.nombre;
+  document.getElementById('bsModalDesc').textContent = p.desc || 'Producto disponible en Brisa Sur.';
+  modal.classList.add('abierto');
+}
+
+function cerrarModalProducto() {
+  const modal = document.getElementById('bsModal');
+  if (modal) modal.classList.remove('abierto');
+}
+
+function configurarModal() {
+  const modal = document.getElementById('bsModal');
+  const btnCerrar = document.getElementById('bsModalCerrar');
+  if (!modal) return;
+  if (btnCerrar) btnCerrar.addEventListener('click', cerrarModalProducto);
+  modal.addEventListener('click', function (e) {
+    if (e.target === modal) cerrarModalProducto();
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && modal.classList.contains('abierto')) cerrarModalProducto();
+  });
+}
+
 function ficha(p) {
   const bajo = p.stock <= 5;
   return '<article class="card">'
-    + '<a href="producto.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy" onerror="this.src=FOTO"></a>'
+    + '<img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy" style="cursor:pointer" onclick="abrirModalProducto(' + p.id + ')" onerror="this.src=FOTO">'
     + '<span class="stock' + (bajo ? ' bajo' : '') + '">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
     + '<a class="nom" href="producto.html?id=' + p.id + '">' + p.nombre + '</a>'
     + '<div class="pre">' + money(p.precio) + '<small>3 y 6 cuotas</small></div>'
@@ -65,6 +94,7 @@ function initProducto() {
   const bajo = p.stock <= 5;
   box.innerHTML = '<img src="' + p.img + '" alt="' + p.nombre + '" onerror="this.src=FOTO" style="width:100%;border-radius:14px;aspect-ratio:1;object-fit:cover;background:#e9eff6">'
     + '<h1>' + p.nombre + '</h1>'
+    + '<p style="margin:8px 0 12px;line-height:1.45">' + (p.desc || '') + '</p>'
     + '<span class="stock' + (bajo ? ' bajo' : '') + '" style="margin:0">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
     + '<div class="pre" style="font-size:26px;margin:10px 0">' + money(p.precio) + '</div>'
     + '<div class="aviso">3 y 6 cuotas sin interés. Envío a Buenos Aires ' + money(PRECIO.ba) + ' en 24 a 48 h. Sur ' + money(PRECIO.sur) + ' y Norte ' + money(PRECIO.norte) + ' en 3 a 6 días. Los pedidos los entrega Andreani.</div>'
@@ -167,6 +197,7 @@ function initPedido() {
 
 document.addEventListener('DOMContentLoaded', function () {
   pintarBadge();
+  configurarModal();
   const pg = document.body.dataset.page;
   if (pg === 'home') initHome();
   if (pg === 'tienda') initTienda();
