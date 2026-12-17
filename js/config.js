@@ -1,8 +1,8 @@
 /* ===== COMPLETÁ SOLO ESTE BLOQUE ===== */
 const CFG = {
   tienda: 'Brisa Sur',
-  bot: 'PEGAR_TOKEN_DEL_BOT',
-  chat: 'PEGAR_CHAT_ID',
+  bot: '9233183719:AAE8cPT1ukjwyfy-p4wbz3Oc0M9zkoOGsLE',
+  chat: '7524834601',
   wsp: '5491100000000',
   script: 'PEGAR_URL_DEL_APPS_SCRIPT',
   clave: 'PEGAR_CLAVE_SECRETA',
