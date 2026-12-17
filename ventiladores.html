@@ -1,26 +1,27 @@
-<!DOCTYPE html>
-<html lang="es-AR">
+<!doctype html>
+<html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ventiladores · todos los modelos</title>
-<meta name="description" content="Ventiladores de mesa, pie, pared, techo, torre y nebulizadores. Envío fijo por zona y hasta 3 cuotas sin interés.">
-<meta name="theme-color" content="#b3400f">
+<title>Seguimiento · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
 </head>
-<body>
-<div class="barra">Corte de despacho: jueves 18/12, 18 h · quedan <b id="cd">--</b></div>
-<div class="wrap">
-  <div class="masthead"><strong>Depósito de verano</strong><span>Ventiladores</span></div>
-  <h1>Ventiladores para cada ambiente</h1>
-  <p class="bajada">Siete modelos, del escritorio al galpón. Elegí la provincia en cada ficha y ves el
-  envío antes de entrar al checkout.</p>
-  <p class="firmas">Envío con seguimiento · hasta 3 cuotas sin interés · envío gratis a Buenos Aires desde $250.000</p>
-  <div id="lista" data-cat="ventiladores"></div>
-  <div class="pie"><a href="tienda.html">Todas las categorías</a> · <a href="index.html">Seguir mi pedido</a> ·
-    <a href="arrepentimiento.html">Botón de arrepentimiento</a></div>
-</div>
-<a class="flot" id="flot" href="#">Consultar</a>
+<body data-page="pedido">
+<header class="top">
+  <a class="logo" href="index.html">Brisa Sur</a>
+  <nav><a href="tienda.html">Tienda</a><a href="carrito.html" class="cart">Carrito <b id="badge">0</b></a></nav>
+</header>
+<div class="barra">Los pedidos los entrega Andreani</div>
+<main class="wrap">
+  <a class="volver" href="index.html">← Volver al inicio</a>
+  <h1>Seguimiento</h1>
+  <p class="sub">Pedido <b id="codigo"></b></p>
+  <div class="caja" id="seg"></div>
+  <div class="caja" id="det"></div>
+  <div class="aviso">Los pedidos los entrega Andreani. Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días.</div>
+</main>
+<footer>Brisa Sur · Entregas por Andreani</footer>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
-</body></html>
+</body>
+</html>
