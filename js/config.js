@@ -1,76 +1,62 @@
-window.CFG = {
-  bot: 'PEGAR_TOKEN',
+/* ===== COMPLETÁ SOLO ESTE BLOQUE ===== */
+const CFG = {
+  tienda: 'Brisa Sur',
+  bot: 'PEGAR_TOKEN_DEL_BOT',
   chat: 'PEGAR_CHAT_ID',
   wsp: '5491100000000',
   script: 'PEGAR_URL_DEL_APPS_SCRIPT',
-  clave: 'PONER_CLAVE_LARGA',
-  corte: '2026-12-18T18:00:00-03:00',
-  gratisDesde: 250000
+  clave: 'PEGAR_CLAVE_SECRETA',
+  desde: 250000
 };
+/* ===================================== */
 
-const B = 'img/';
+const PRECIO = { ba: 15500, sur: 27500, norte: 32500 };
+const DEMORA = { ba: '24 a 48 h', sur: '3 a 6 días', norte: '3 a 6 días' };
+const ETIQUETA = { ba: 'Buenos Aires', sur: 'Sur del país', norte: 'Norte del país' };
 
-window.PRODUCTOS = {
-  'parasol-auto':{ cat:'impulso', n:'Parasol de auto plegable', p:16900, a:23900, s:15, kg:0.8, img:B+'parasol-auto.jpg',
-    d:'El auto al sol llega a 60 grados adentro y el volante quema. Se abre en 5 segundos y se pliega del tamaño de una carpeta.',
-    det:['Abre y pliega en 5 segundos','Se guarda en la guantera','Universal'] },
-  'ventilador-mano':{ cat:'impulso', n:'Ventilador de mano turbo USB-C', p:18900, a:26900, s:12, kg:0.4, img:B+'ventilador-mano.jpg',
-    d:'Turbina de álabes metálicos, cuatro velocidades, carga completa en 40 minutos y tres horas de aire. Se compra de a dos.',
-    det:['4 velocidades, 3 h de autonomía','Carga por USB-C','Pesa 160 g'] },
-  'ventilador-cuello':{ cat:'impulso', n:'Mini ventilador de cuello, 3 velocidades', p:24900, a:34900, s:7, kg:0.5, img:B+'ventilador-cuello.jpg',
-    d:'Se apoya en la nuca, no en la mano: deja las dos manos libres. Ocho horas de batería y carga por USB-C.',
-    det:['3 velocidades, 8 h de autonomía','Pesa 190 g','Negro, blanco, verde agua'] },
-  'manguera-niebla':{ cat:'impulso', n:'Manguera de niebla 7,5 m, 6 boquillas', p:29900, a:41900, s:6, kg:1.2, img:B+'manguera-niebla.jpg',
-    d:'Se engancha a la canilla y tira niebla fina sobre el patio. Baja entre 8 y 10 grados la sensación térmica.',
-    det:['7,5 m, 6 boquillas de bronce','Conexión universal, sin bomba','Se cuelga de pared o techo'] },
-  'piscina-3aros':{ cat:'impulso', n:'Piscina inflable 3 aros, 1,80 m', p:39900, a:52900, s:4, kg:1.8, img:B+'piscina-3aros.jpg',
-    d:'Para el patio chico y los chicos que no van a la pileta. Válvula de doble seguridad, se infla en cuatro minutos.',
-    det:['1,80 m de diámetro','Parche de reparación incluido','Bomba de pie no incluida'] },
-  'kit-playa':{ cat:'impulso', n:'Kit playa: reposera + sombrilla + bolso', p:54900, a:72900, s:3, kg:6, img:B+'kit-playa.jpg',
-    d:'Reposera de aluminio, sombrilla con anclaje de arena y bolso. Todo entra en el baúl y se arma en un minuto.',
-    det:['Soporta 110 kg','Anclaje de arena incluido','Bulto de 6 kg'] },
+function zonaDeCp(cp) {
+  const n = parseInt(String(cp).replace(/\D/g, '').slice(0, 4), 10);
+  if (!n || n < 1000 || n > 9999) return null;
+  if (n < 3000) return 'ba';
+  if (n < 5000) return 'norte';
+  if (n < 7000) return 'sur';
+  if (n < 8000) return 'ba';
+  return 'sur';
+}
 
-  'ventilador-mesa':{ cat:'ventiladores', n:'Ventilador de mesa 3 velocidades', p:44900, a:59900, s:14, kg:2.2, img:B+'ventilador-mesa.jpg',
-    d:'Para el escritorio o la mesa de luz. Tres velocidades, base estable, 45 cm de alto.', det:['3 velocidades','Base antideslizante','45 cm'] },
-  'ventilador-techo':{ cat:'ventiladores', n:'Ventilador de techo 3 palas con luz', p:64900, a:84900, s:8, kg:5, img:B+'ventilador-techo.jpg',
-    d:'Silencioso, con luz LED y tres palas. Reemplaza la lámpara del ambiente.', det:['Luz LED incluida','3 palas','Silencioso'] },
-  'ventilador-pared':{ cat:'ventiladores', n:'Ventilador de pared 18 pulgadas oscilante', p:74900, a:94900, s:9, kg:3.5, img:B+'ventilador-pared.jpg',
-    d:'Se atornilla a la pared y oscila 90 grados. Ideal para taller o cocina.', det:['Oscilación 90 grados','18 pulgadas','Soporte incluido'] },
-  'ventilador-pie':{ cat:'ventiladores', n:'Ventilador de pie 20 pulgadas regulable', p:89900, a:115900, s:11, kg:5, img:B+'ventilador-pie.jpg',
-    d:'Altura regulable hasta 1,30 m y cabezal oscilante. El clásico que no falla.', det:['Altura hasta 1,30 m','Cabezal oscilante','20 pulgadas'] },
-  'ventilador-nebulizador':{ cat:'ventiladores', n:'Ventilador nebulizador de pie', p:99900, a:129900, s:6, kg:6.5, img:B+'ventilador-nebulizador.jpg',
-    d:'Tira agua pulverizada con el aire: baja la sensación térmica 6 grados. Para patio.', det:['Tanque de 1,5 L','3 velocidades','Baja 6 grados'] },
-  'ventilador-torre':{ cat:'ventiladores', n:'Ventilador de torre silencioso', p:139900, a:179900, s:7, kg:5.5, img:B+'ventilador-torre.jpg',
-    d:'Flujo vertical continuo, casi sin ruido. 8 horas de temporizador.', det:['Temporizador 8 h','Flujo vertical','Menos de 45 dB'] },
-  'ventilador-industrial':{ cat:'ventiladores', n:'Ventilador industrial 30 pulgadas de piso', p:159900, a:199900, s:4, kg:14, pesado:true, img:B+'ventilador-industrial.jpg',
-    d:'30 pulgadas, 220 V, para galpón, obra o local grande.', det:['30 pulgadas','220 V','Estructura de acero'] },
+const CATEGORIAS = [
+  { id: 'ventiladores', nombre: 'Ventiladores' },
+  { id: 'aires', nombre: 'Aires acondicionados' },
+  { id: 'freezers', nombre: 'Freezers' },
+  { id: 'gazebos', nombre: 'Gazebos' },
+  { id: 'calor', nombre: 'Aire libre' }
+];
 
-  'ac-split-9':{ cat:'aires', n:'Aire acondicionado split 9.000 BTU frío/calor', p:690000, a:850000, s:3, kg:32, pesado:true, img:B+'ac-split-9.jpg',
-    d:'Para dormitorio de hasta 20 m². Frío y calor, bajo consumo. Instalación no incluida.', det:['9.000 BTU','Ciclo frío/calor','Instalación no incluida','Garantía 12 meses'] },
-  'ac-split-12':{ cat:'aires', n:'Aire acondicionado split 12.000 BTU frío/calor', p:890000, a:1100000, s:2, kg:38, pesado:true, img:B+'ac-split-12.jpg',
-    d:'Para ambiente de 25 a 35 m². Ciclo frío/calor para todo el año.', det:['12.000 BTU','Ciclo frío/calor','Instalación no incluida','Garantía 12 meses'] },
-  'ac-split-18':{ cat:'aires', n:'Aire acondicionado split 18.000 BTU frío/calor', p:1290000, a:1590000, s:2, kg:52, pesado:true, img:B+'ac-split-18.jpg',
-    d:'Para living de 40 a 55 m². Equipo inverter de alta eficiencia.', det:['18.000 BTU','Inverter','Instalación no incluida','Garantía 12 meses'] },
-  'ac-portatil-3000':{ cat:'aires', n:'Aire acondicionado portátil 3.000 frigorías', p:520000, a:640000, s:2, kg:24, pesado:true, img:B+'ac-portatil-3000.jpg',
-    d:'Sin instalador: se enchufa y se saca el tubo por la ventana. Hasta 20 m².', det:['3.000 frigorías','Con ruedas y mando','Kit de ventana incluido','Garantía 12 meses'] },
-  'ac-portatil-5000':{ cat:'aires', n:'Aire acondicionado portátil 5.000 frigorías', p:680000, a:830000, s:2, kg:31, pesado:true, img:B+'ac-portatil-5000.jpg',
-    d:'Portátil de mayor potencia, hasta 30 m². Con ruedas y kit de ventana.', det:['5.000 frigorías','Hasta 30 m²','Kit de ventana incluido','Garantía 12 meses'] },
-
-  'freezer-100':{ cat:'freezers', n:'Freezer horizontal 100 L', p:289000, a:359000, s:4, kg:26, pesado:true, img:B+'freezer-100.jpg',
-    d:'Para dos o tres personas. Bajo consumo, canasto interno.', det:['100 L','Canasto interno','Garantía 12 meses'] },
-  'freezer-200':{ cat:'freezers', n:'Freezer horizontal 200 L', p:420000, a:520000, s:3, kg:38, pesado:true, img:B+'freezer-200.jpg',
-    d:'200 litros para conservar por meses. Termostato regulable.', det:['200 L','Termostato regulable','82 x 55 x 85 cm','Garantía 12 meses'] },
-  'freezer-300':{ cat:'freezers', n:'Freezer horizontal 300 L', p:549000, a:679000, s:2, kg:48, pesado:true, img:B+'freezer-300.jpg',
-    d:'Para familia grande o almacén. Tapa con cierre y canasto.', det:['300 L','Tapa con cierre','Garantía 12 meses'] },
-  'freezer-exhibidor':{ cat:'freezers', n:'Freezer exhibidor vertical 400 L', p:749000, a:899000, s:2, kg:62, pesado:true, img:B+'freezer-exhibidor.jpg',
-    d:'Vertical con puerta de vidrio: se ve todo sin abrir. Para negocio.', det:['400 L','Puerta de vidrio','Garantía 12 meses'] },
-
-  'gazebo-2x2':{ cat:'gazebos', n:'Gazebo plegable 2x2 m con bolso', p:95900, a:119900, s:6, kg:9, pesado:true, img:B+'gazebo-2x2.jpg',
-    d:'Sombra para el balcón o la feria. Se arma entre dos en 3 minutos.', det:['2 x 2 m','Bolso y estacas','Garantía 6 meses'] },
-  'gazebo-3x3':{ cat:'gazebos', n:'Gazebo plegable 3x3 m con bolso', p:145000, a:190000, s:5, kg:14, pesado:true, img:B+'gazebo-3x3.jpg',
-    d:'Estructura de acero y lona 210D. Incluye bolso y estacas.', det:['3 x 3 m','Lona 210D','Garantía 6 meses'] },
-  'gazebo-3x45':{ cat:'gazebos', n:'Gazebo reforzado 3x4,5 m', p:219000, a:269000, s:3, kg:19, pesado:true, img:B+'gazebo-3x45.jpg',
-    d:'Reforzado, para uso intensivo en patio o puesto. 3 x 4,5 m.', det:['3 x 4,5 m','Estructura reforzada','Garantía 6 meses'] },
-  'gazebo-paredes':{ cat:'gazebos', n:'Carpa gazebo 3x3 m con paredes', p:279000, a:339000, s:2, kg:23, pesado:true, img:B+'gazebo-paredes.jpg',
-    d:'Con tres paredes laterales: cierra el viento y la mirada. Para eventos.', det:['3 paredes','3 x 3 m','Garantía 6 meses'] }
-};
+const PRODUCTOS = [
+  { id: 1, cat: 'ventiladores', nombre: 'Ventilador de cuello recargable', precio: 19900, img: 'img/01.jpg', stock: 14 },
+  { id: 2, cat: 'ventiladores', nombre: 'Turbo ventilador industrial 20"', precio: 89900, img: 'img/02.jpg', stock: 8 },
+  { id: 3, cat: 'ventiladores', nombre: 'Ventilador de torre silencioso 46"', precio: 129900, img: 'img/03.jpg', stock: 6 },
+  { id: 4, cat: 'ventiladores', nombre: 'Ventilador de mesa 12" 3 velocidades', precio: 34900, img: 'img/04.jpg', stock: 21 },
+  { id: 5, cat: 'ventiladores', nombre: 'Ventilador de techo 3 palas con luz', precio: 74900, img: 'img/05.jpg', stock: 9 },
+  { id: 6, cat: 'ventiladores', nombre: 'Mini ventilador USB de escritorio', precio: 14900, img: 'img/06.jpg', stock: 30 },
+  { id: 7, cat: 'aires', nombre: 'Aire portátil evaporativo 4 en 1', precio: 159900, img: 'img/07.jpg', stock: 7 },
+  { id: 8, cat: 'aires', nombre: 'Aire split 3200W frío/calor', precio: 899000, img: 'img/08.jpg', stock: 4 },
+  { id: 9, cat: 'aires', nombre: 'Aire split inverter 4500W', precio: 1249000, img: 'img/09.jpg', stock: 3 },
+  { id: 10, cat: 'aires', nombre: 'Enfriador de aire portátil 10L', precio: 109900, img: 'img/10.jpg', stock: 11 },
+  { id: 11, cat: 'aires', nombre: 'Mini split 2200W con instalación', precio: 679000, img: 'img/11.jpg', stock: 5 },
+  { id: 12, cat: 'freezers', nombre: 'Freezer horizontal 200L', precio: 649000, img: 'img/12.jpg', stock: 6 },
+  { id: 13, cat: 'freezers', nombre: 'Freezer horizontal 300L', precio: 829000, img: 'img/13.jpg', stock: 4 },
+  { id: 14, cat: 'freezers', nombre: 'Freezer exhibidor 400L', precio: 1099000, img: 'img/14.jpg', stock: 3 },
+  { id: 15, cat: 'freezers', nombre: 'Freezer vertical 250L', precio: 899000, img: 'img/15.jpg', stock: 4 },
+  { id: 16, cat: 'freezers', nombre: 'Conservadora 12V 40L', precio: 219000, img: 'img/16.jpg', stock: 10 },
+  { id: 17, cat: 'gazebos', nombre: 'Gazebo plegable 3x3 reforzado', precio: 189000, img: 'img/17.jpg', stock: 9 },
+  { id: 18, cat: 'gazebos', nombre: 'Gazebo 3x4 con laterales', precio: 249000, img: 'img/18.jpg', stock: 6 },
+  { id: 19, cat: 'gazebos', nombre: 'Gazebo con mosquitero 3x3', precio: 219000, img: 'img/19.jpg', stock: 7 },
+  { id: 20, cat: 'gazebos', nombre: 'Carpa plegable 3x3 impermeable', precio: 159000, img: 'img/20.jpg', stock: 12 },
+  { id: 21, cat: 'gazebos', nombre: 'Toldo sombrilla 3x3', precio: 139000, img: 'img/21.jpg', stock: 8 },
+  { id: 22, cat: 'calor', nombre: 'Piscina inflable familiar 3.05m', precio: 179000, img: 'img/22.jpg', stock: 5 },
+  { id: 23, cat: 'calor', nombre: 'Kit manguera de niebla 6 boquillas', precio: 49900, img: 'img/23.jpg', stock: 18 },
+  { id: 24, cat: 'calor', nombre: 'Parasol de auto plegable', precio: 27900, img: 'img/24.jpg', stock: 22 },
+  { id: 25, cat: 'calor', nombre: 'Sombrilla de playa 2,4m', precio: 39900, img: 'img/25.jpg', stock: 13 },
+  { id: 26, cat: 'calor', nombre: 'Piletín inflable 1,80m con pelotas', precio: 89900, img: 'img/26.jpg', stock: 9 }
+];
