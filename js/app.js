@@ -26,6 +26,20 @@ function toast(t) {
 }
 const FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400"><rect width="400" height="400" fill="#e9eff6"/><text x="200" y="205" font-family="sans-serif" font-size="18" fill="#8fa4ba" text-anchor="middle">Foto</text></svg>');
 
+function pintarFooterConfianza() {
+  const footer = document.querySelector('footer');
+  if (!footer) return;
+  const tieneWsp = typeof CFG !== 'undefined' && CFG.wsp && CFG.wsp.indexOf('0000000') === -1;
+  const wspLink = tieneWsp
+    ? '<a href="https://wa.me/' + encodeURIComponent(CFG.wsp) + '" target="_blank" rel="noopener" style="color:#000;font-weight:700;text-decoration:underline">WhatsApp</a>'
+    : '<span style="color:#000;font-weight:700">Consultas por WhatsApp</span>';
+
+  footer.innerHTML = '<div style="max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55;color:#000">'
+    + '<div><b>' + (typeof CFG !== 'undefined' && CFG.tienda ? CFG.tienda : 'Brisa Sur') + '</b> · Envíos a todo el país por Andreani · 3 cuotas sin interés</div>'
+    + '<div style="color:#000">Cambios y devoluciones dentro de los 10 días corridos con el producto sin uso y en su empaque original. · ' + wspLink + '</div>'
+    + '</div>';
+}
+
 function ficha(p) {
   const bajo = p.stock <= 5;
   return '<article class="card">'
@@ -64,17 +78,17 @@ function initProducto() {
   document.title = p.nombre + ' · ' + CFG.tienda;
   const bajo = p.stock <= 5;
   box.innerHTML = '<img src="' + p.img + '" alt="' + p.nombre + '" onerror="this.src=FOTO" style="width:100%;border-radius:14px;aspect-ratio:1;object-fit:cover;background:#e9eff6">'
-    + '<h1>' + p.nombre + '</h1>'
+    + '<h1 style="color:#000">' + p.nombre + '</h1>'
     + '<span class="stock' + (bajo ? ' bajo' : '') + '" style="margin:0">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
-    + '<div class="pre" style="font-size:26px;margin:10px 0">' + money(p.precio) + '<small style="display:block;font-size:15px;color:#008a45;font-weight:700;margin-top:4px">3 cuotas sin interés</small></div>'
-    + (p.desc ? '<p style="margin:10px 0 14px;line-height:1.5;color:#2c3e50;font-size:15px">' + p.desc + '</p>' : '')
-    + '<div class="aviso">3 cuotas sin interés. Envío a Buenos Aires ' + money(PRECIO.ba) + ' en 24 a 48 h. Sur ' + money(PRECIO.sur) + ' y Norte ' + money(PRECIO.norte) + ' en 3 a 6 días. Los pedidos los entrega Andreani.</div>'
+    + '<div class="pre" style="font-size:28px;margin:10px 0;color:#000">' + money(p.precio) + '<small style="display:block;font-size:16px;color:#008a45;font-weight:700;margin-top:4px">3 cuotas sin interés</small></div>'
+    + (p.desc ? '<p style="margin:10px 0 14px;line-height:1.55;color:#000;font-size:16.5px">' + p.desc + '</p>' : '')
+    + '<div class="aviso" style="color:#000;font-size:15px">3 cuotas sin interés. Envíos a todo el país por Andreani. Calculá el costo de envío ingresando tu código postal en el carrito.</div>'
     + '<div style="margin-top:14px"><button class="btn" onclick="agregar(' + p.id + ');location.href=\'carrito.html\'">Agregar y ver carrito</button></div>';
 }
 
 function datosEnvio() {
   const cpEl = document.getElementById('cp');
-  const cp = cpEl ? cpEl.value : '';
+  const cp = cpEl ? cpEl.value.trim() : '';
   return { cp: cp, zona: zonaDeCp(cp) };
 }
 
@@ -116,11 +130,13 @@ function pintarTotales() {
 
   const info = document.getElementById('zonaInfo');
   if (info) {
-    if (!d.zona && d.cp.length >= 4) { info.className = 'aviso'; info.textContent = 'CP fuera de rango. Revisalo.'; }
-    else if (d.zona) {
+    if (d.zona) {
       info.className = 'aviso';
       info.innerHTML = 'Zona <b>' + ETIQUETA[d.zona] + '</b> · Envío ' + (envio === 0 ? '<b>gratis</b>' : money(envio)) + ' · Demora <b>' + DEMORA[d.zona] + '</b>.<br>Los pedidos los entrega Andreani.';
-    } else { info.className = 'aviso oculto'; info.textContent = ''; }
+    } else {
+      info.className = 'aviso oculto';
+      info.textContent = '';
+    }
   }
 
   const r = document.getElementById('resumen');
@@ -128,7 +144,7 @@ function pintarTotales() {
   if (!car.length) { r.innerHTML = '<span class="sub">Sin productos.</span>'; return; }
   let h = '<div class="tot"><span>Subtotal</span><span>' + money(sub) + '</span></div>';
   if (aho > 0) h += '<div class="tot des"><span>Ahorro por cantidad</span><span>-' + money(aho) + '</span></div>';
-  h += '<div class="tot"><span>Envío</span><span>' + (d.zona ? (envio === 0 ? 'Gratis' : money(envio)) : 'Poné tu CP') + '</span></div>';
+  h += '<div class="tot"><span>Envío</span><span>' + (d.zona ? (envio === 0 ? 'Gratis' : money(envio)) : 'Ingresá tu CP') + '</span></div>';
   if (d.zona) h += '<div class="tot"><span>Demora</span><span>' + DEMORA[d.zona] + '</span></div>';
   if (recargo > 0) h += '<div class="tot"><span>Recargo ' + cuotas + ' cuotas (' + rec + '%)</span><span>' + money(recargo) + '</span></div>';
   h += '<div class="tot big"><span>Total</span><span>' + money(total) + '</span></div>';
@@ -168,6 +184,7 @@ function initPedido() {
 
 document.addEventListener('DOMContentLoaded', function () {
   pintarBadge();
+  pintarFooterConfianza();
   const pg = document.body.dataset.page;
   if (pg === 'home') initHome();
   if (pg === 'tienda') initTienda();
