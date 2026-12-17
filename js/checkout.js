@@ -5,6 +5,8 @@ function armarMensaje(datos) {
   const L = [];
   L.push('¡Hola! Quiero comprar:');
   L.push('');
+  L.push('Pedido: ' + datos.codigo);
+  L.push('');
   items.forEach(i => L.push('• ' + i.nombre + ' x' + i.cant + ' — ' + money(i.precio * i.cant)));
   L.push('');
   L.push('Subtotal: ' + money(subtotal));
@@ -165,6 +167,7 @@ function enviar(ev) {
   const seg = codigo();
 
   const datos = {
+    codigo: seg,
     nombre: nombre, tel: tel, cp: cpost, dir: dir, piso: v('piso'), loc: loc,
     zona: ETIQUETA[zona], demora: DEMORA[zona], envio: envio, pago: pago,
     cuotas: cuotas, subtotal: sub, total: total, items: items, tarjeta: tarjeta,
@@ -191,7 +194,6 @@ function enviar(ev) {
     }).catch(() => {});
   }
 
-  const link = 'pedido.html?seg=' + encodeURIComponent(seg) + '&d=' + encodeURIComponent(btoa(encodeURIComponent(JSON.stringify({ items: items, total: total, estado: 0 }))));
   localStorage.removeItem('carrito');
   localStorage.removeItem('borrador');
 
@@ -199,10 +201,11 @@ function enviar(ev) {
   const ok = document.getElementById('ok');
   ok.classList.remove('oculto');
   ok.innerHTML = '<h2 style="margin-top:0">Pedido ' + seg + ' registrado</h2>'
-    + '<p class="sub">Te escribimos por WhatsApp para confirmar stock y coordinar la entrega. Guardá tu código.</p>'
+    + '<p class="sub">Te escribimos por WhatsApp para confirmar stock y coordinar la entrega.</p>'
     + '<div class="aviso">Envío a ' + ETIQUETA[zona] + ' en ' + DEMORA[zona] + '. Los pedidos los entrega Andreani.</div>'
-    + '<div style="margin-top:14px"><a class="btn" href="https://wa.me/' + CFG.wsp + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
-    + '<div style="margin-top:9px"><a class="btn sec" href="' + link + '">Seguir mi pedido</a></div>'
+    + '<div class="aviso" style="margin-top:9px">Guardá tu número de pedido y pasánoslo por WhatsApp. Cuando acreditemos el pago te enviamos el link de seguimiento y la factura.</div>'
+    + '<div style="font-size:22px;font-weight:800;letter-spacing:1.5px;text-align:center;margin:14px 0">' + seg + '</div>'
+    + '<div style="margin-top:9px"><a class="btn" href="https://wa.me/' + CFG.wsp + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
     + '<div style="margin-top:9px"><a class="btn sec" href="index.html">Volver al inicio</a></div>';
   pintarBadge();
   window.scrollTo(0, 0);
