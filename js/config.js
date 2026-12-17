@@ -4,8 +4,6 @@ const CFG = {
   bot: '9233183719:AAE8cPT1ukjwyfy-p4wbz3Oc0M9zkoOGsLE',
   chat: '7524834601',
   wsp: '5492246591829',
-  script: 'PEGAR_URL_DEL_APPS_SCRIPT',
-  clave: 'PEGAR_CLAVE_SECRETA',
   desde: 250000
 };
 /* ===================================== */
@@ -60,3 +58,4 @@ const PRODUCTOS = [
   { id: 25, cat: 'calor', nombre: 'Sombrilla de playa 2,4m', precio: 39900, img: 'img/25.jpg', stock: 13, desc: 'Buena amplitud de sombra de 2,4 metros para llevar a la playa, río, laguna o pileta.' },
   { id: 26, cat: 'calor', nombre: 'Piletín inflable 1,80m con pelotas', precio: 89900, img: 'img/26.jpg', stock: 9, desc: 'Diversión asegurada para los más chicos en casa, con tamaño de 1,80 metros e incluye pelotas.' }
 ];
+    
