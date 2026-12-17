@@ -61,7 +61,7 @@ function ficha(p) {
     + '<img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy" style="cursor:pointer" onclick="abrirModalProducto(' + p.id + ')" onerror="this.src=FOTO">'
     + '<span class="stock' + (bajo ? ' bajo' : '') + '">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
     + '<a class="nom" href="producto.html?id=' + p.id + '">' + p.nombre + '</a>'
-    + '<div class="pre">' + money(p.precio) + '<small>3 y 6 cuotas</small></div>'
+    + '<div class="pre">' + money(p.precio) + '<small>3 cuotas sin interés</small></div>'
     + '<div style="padding:0 10px 10px;margin-top:auto"><button class="btn" onclick="agregar(' + p.id + ')">Agregar</button></div>'
     + '</article>';
 }
@@ -97,7 +97,7 @@ function initProducto() {
     + '<p style="margin:8px 0 12px;line-height:1.45">' + (p.desc || '') + '</p>'
     + '<span class="stock' + (bajo ? ' bajo' : '') + '" style="margin:0">' + (bajo ? 'Últimas ' + p.stock + ' unidades' : 'Stock disponible') + '</span>'
     + '<div class="pre" style="font-size:26px;margin:10px 0">' + money(p.precio) + '</div>'
-    + '<div class="aviso">3 y 6 cuotas sin interés. Envío a Buenos Aires ' + money(PRECIO.ba) + ' en 24 a 48 h. Sur ' + money(PRECIO.sur) + ' y Norte ' + money(PRECIO.norte) + ' en 3 a 6 días. Los pedidos los entrega Andreani.</div>'
+    + '<div class="aviso">3 cuotas sin interés. Envío a Buenos Aires ' + money(PRECIO.ba) + ' en 24 a 48 h. Sur ' + money(PRECIO.sur) + ' y Norte ' + money(PRECIO.norte) + ' en 3 a 6 días. Los pedidos los entrega Andreani.</div>'
     + '<div style="margin-top:14px"><button class="btn" onclick="agregar(' + p.id + ');location.href=\'carrito.html\'">Agregar y ver carrito</button></div>';
 }
 
@@ -117,7 +117,9 @@ function initCarrito() {
       const p = prod(i.id);
       if (!p) return '';
       return '<div class="lin"><img src="' + p.img + '" onerror="this.src=FOTO">'
-        + '<div class="info"><b>' + p.nombre + '</b><span style="font-size:12.5px;color:#61748a">' + money(precioUnit(p, i.cant)) + ' c/u</span></div>'
+        + '<div class="info"><b>' + p.nombre + '</b>'
+        + (p.desc ? '<div style="font-size:12px;color:#4a5d73;margin:3px 0;line-height:1.35">' + p.desc + '</div>' : '')
+        + '<span style="font-size:12.5px;color:#61748a">' + money(precioUnit(p, i.cant)) + ' c/u · <b style="color:#008a45">3 cuotas sin interés</b></span></div>'
         + '<div class="cant"><button onclick="cant(' + p.id + ',' + (i.cant - 1) + ')">-</button><span>' + i.cant + '</span><button onclick="cant(' + p.id + ',' + (i.cant + 1) + ')">+</button></div>'
         + '<button class="x" onclick="quitar(' + p.id + ')">Quitar</button></div>';
     }).join('');
