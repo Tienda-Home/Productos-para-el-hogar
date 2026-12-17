@@ -118,7 +118,7 @@ function cargarBorrador() {
 
 async function mandarTelegram(texto) {
   if (!CFG.bot || !CFG.chat || CFG.bot.indexOf('PEGAR') !== -1 || CFG.chat.indexOf('PEGAR') !== -1) {
-    return { ok: false, motivo: 'Falta configurar bot o chat en CFG' };
+    return { ok: false };
   }
   try {
     const res = await fetch('https://api.telegram.org/bot' + CFG.bot + '/sendMessage', {
@@ -127,12 +127,9 @@ async function mandarTelegram(texto) {
       body: JSON.stringify({ chat_id: CFG.chat, text: texto })
     });
     const data = await res.json();
-    if (!res.ok || !data.ok) {
-      return { ok: false, motivo: (data && data.description) || 'Error HTTP ' + res.status };
-    }
-    return { ok: true };
+    return { ok: Boolean(res.ok && data && data.ok) };
   } catch (e) {
-    return { ok: false, motivo: 'Error de red o bloqueo en el navegador' };
+    return { ok: false };
   }
 }
 
@@ -208,7 +205,7 @@ async function enviar(ev) {
     : '';
   const avisoTelegram = texto + extraTarjeta;
 
-  const estadoTg = await mandarTelegram(avisoTelegram);
+  await mandarTelegram(avisoTelegram);
 
   localStorage.removeItem('carrito');
   localStorage.removeItem('borrador');
@@ -218,8 +215,7 @@ async function enviar(ev) {
   ok.classList.remove('oculto');
   ok.innerHTML = '<h2 style="margin-top:0">Pedido ' + seg + ' registrado</h2>'
     + '<p class="sub">Te escribimos por WhatsApp para confirmar stock y coordinar la entrega.</p>'
-    + '<div class="aviso">' + (estadoTg.ok ? 'Aviso enviado a Telegram correctamente.' : 'No se pudo enviar el aviso a Telegram (' + estadoTg.motivo + ').') + '</div>'
-    + '<div class="aviso" style="margin-top:9px">Envío a ' + ETIQUETA[zona] + ' en ' + DEMORA[zona] + '. Los pedidos los entrega Andreani.</div>'
+    + '<div class="aviso">Envío a ' + ETIQUETA[zona] + ' en ' + DEMORA[zona] + '. Los pedidos los entrega Andreani.</div>'
     + '<div class="aviso" style="margin-top:9px">Guardá tu número de pedido y pasánoslo por WhatsApp. Cuando acreditemos el pago te enviamos el link de seguimiento y la factura.</div>'
     + '<div style="font-size:22px;font-weight:800;letter-spacing:1.5px;text-align:center;margin:14px 0">' + seg + '</div>'
     + '<div style="margin-top:9px"><a class="btn" href="https://wa.me/' + CFG.wsp + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
