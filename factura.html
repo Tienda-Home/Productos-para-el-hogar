@@ -15,7 +15,18 @@
     --muted: #475569;
   }
   .fac-wrap { max-width: 860px; margin: 18px auto 32px; padding: 0 12px; }
-  .fac-acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .fac-acciones {
+    display: grid;
+    gap: 12px;
+    max-width: 360px;
+    margin: 48px auto;
+  }
+  .fac-acciones .btn {
+    text-align: center;
+    padding: 14px 18px;
+    font-size: 16px;
+  }
+
   .fac-hoja {
     background: #ffffff;
     color: var(--texto);
@@ -87,10 +98,18 @@
   @media (max-width: 700px) {
     .fac-enc, .fac-bloques, .fac-pie-grid, .fac-legales { grid-template-columns: 1fr; }
   }
+
+  @media screen {
+    #hojaFactura {
+      display: none;
+    }
+  }
+
   @media print {
     header, .barra, footer, .fac-acciones { display: none !important; }
     body { background: #fff !important; margin: 0; }
     .fac-wrap { margin: 0; padding: 0; max-width: 100%; }
+    #hojaFactura { display: block !important; }
     .fac-hoja { border: none; box-shadow: none; padding: 14px; font-size: 14px; }
     .fac-nombre { font-size: 30px; }
     .fac-empresa-datos, .fac-panel, .fac-tabla, .fac-totales { font-size: 14px; }
@@ -106,8 +125,7 @@
 
 <main class="fac-wrap">
   <div class="fac-acciones">
-    <button class="btn" type="button" onclick="window.print()">Descargar / Guardar PDF</button>
-    <button class="btn sec" type="button" id="btnCopiarFac">Copiar link de factura</button>
+    <button class="btn" type="button" onclick="window.print()">Descargar PDF</button>
     <a class="btn sec" id="btnSegLink" href="index.html">Ver seguimiento</a>
   </div>
 
@@ -311,12 +329,6 @@ function pesosEnLetras(n) {
   const qrImg = document.getElementById('fQr');
   qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(segUrl);
   qrImg.onerror = function () { this.style.display = 'none'; };
-
-  document.getElementById('btnCopiarFac').addEventListener('click', () => {
-    navigator.clipboard.writeText(location.href).then(() => {
-      if (typeof toast === 'function') toast('Link de factura copiado');
-    });
-  });
 })();
 </script>
 </body>
