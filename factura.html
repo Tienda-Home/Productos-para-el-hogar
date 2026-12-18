@@ -71,6 +71,7 @@
   .fac-pie-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-top: 16px; align-items: start; }
   .fac-qr-box { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde); border-radius: 4px; padding: 10px; background: var(--gris-bg); font-size: 12px; }
   .fac-qr-box img { width: 78px; height: 78px; border: 1px solid var(--borde); background: #fff; }
+  .fac-qr-link { display: block; margin-top: 4px; word-break: break-all; font-size: 11px; color: var(--azul); }
 
   .fac-totales { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 13px; }
   .fac-tot-fila { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #e2e8f0; }
@@ -176,7 +177,8 @@
         <img id="fQr" alt="QR de seguimiento">
         <div>
           <b>Seguimiento online</b><br>
-          Escaneá o usá el botón <i>Ver seguimiento</i> para consultar el estado de tu pedido.
+          Escaneá o abrí el enlace directo para consultar tu pedido:
+          <a id="fQrLink" class="fac-qr-link" href="index.html" target="_blank" rel="noopener"></a>
         </div>
       </div>
 
@@ -208,9 +210,12 @@
 <script>
 function decodificar(raw) {
   if (!raw) return null;
-  try { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
-  catch (e) {
-    try { return JSON.parse(decodeURIComponent(atob(raw))); }
+  try {
+    let norm = decodeURIComponent(raw).replace(/-/g, '+').replace(/_/g, '/');
+    while (norm.length % 4) norm += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(norm))));
+  } catch (e) {
+    try { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
     catch (e2) { return null; }
   }
 }
@@ -277,13 +282,25 @@ function pesosEnLetras(n) {
   document.getElementById('fNota').textContent = d.nota || 'Este comprobante no válido como factura.';
   if (d.firma) document.getElementById('fFirma').textContent = d.firma;
 
-  const segBtn = document.getElementById('btnSegLink');
-  const segUrl = d.segLink || (codigo !== '-' ? new URL('pedido.html?seg=' + encodeURIComponent(codigo), location.href).href : 'index.html');
-  segBtn.href = segUrl;
+  const segUrl = codigo !== '-'
+    ? new URL('pedido.html?seg=' + encodeURIComponent(codigo), location.href).href
+    : 'index.html';
+  document.getElementById('btnSegLink').href = segUrl;
+
+  const qrLink = document.getElementById('fQrLink');
+  qrLink.href = segUrl;
+  qrLink.textContent = segUrl;
 
   const qrImg = document.getElementById('fQr');
   qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(segUrl);
   qrImg.onerror = function () { this.style.display = 'none'; };
 
-  document.getElementById('btnCopiarFac').add
-  
+  document.getElementById('btnCopiarFac').addEventListener('click', () => {
+    navigator.clipboard.writeText(location.href).then(() => {
+      if (typeof toast === 'function') toast('Link de factura copiado');
+    });
+  });
+})();
+</script>
+</body>
+</html>
