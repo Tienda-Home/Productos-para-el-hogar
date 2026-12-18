@@ -14,8 +14,10 @@ function pintarFactura(url) {
     caja.innerHTML = '';
     return;
   }
-  caja.className = 'caja';
-  caja.innerHTML = '<a class="btn" href="' + url + '" target="_blank" rel="noopener">Descargar PDF</a>';
+  caja.className = 'caja caja-factura';
+  caja.innerHTML = '<a class="btn btn-factura" href="' + url + '" target="_blank" rel="noopener">'
+    + '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M5 21h14"/></svg>'
+    + 'Descargar factura</a>';
 }
 
 function decodificarDatos(raw) {
@@ -53,7 +55,6 @@ function initSeguimiento() {
   if (datos && (Array.isArray(datos.items) || typeof datos.estado !== 'undefined')) {
     pintar(datos, seg);
   } else {
-    // Link corto sin parámetro d=: muestra Pedido recibido sin factura
     pintar({ estado: 0, factura: '' }, seg);
   }
 }
