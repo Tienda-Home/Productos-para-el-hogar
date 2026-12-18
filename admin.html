@@ -6,12 +6,28 @@
 <title>Panel · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
 <style>
+  .prod-lista { display: grid; gap: 10px; margin-bottom: 10px; }
+  .prod-fila {
+    display: grid;
+    grid-template-columns: 2fr 78px 120px auto;
+    gap: 8px;
+    align-items: center;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 8px;
+  }
+  .prod-fila input { width: 100%; box-sizing: border-box; }
   .hist-lista { display: grid; gap: 10px; margin-top: 12px; }
   .hist-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; }
   .hist-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
   .hist-meta { font-size: 13px; color: #475569; margin: 6px 0 10px; line-height: 1.4; }
   .hist-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
   .btn.mini { padding: 7px 11px; font-size: 13px; }
+  @media (max-width: 640px) {
+    .prod-fila { grid-template-columns: 1fr 1fr; }
+    .prod-fila .p-nombre { grid-column: 1 / -1; }
+  }
 </style>
 </head>
 <body data-page="admin">
@@ -25,7 +41,7 @@
 
   <div class="caja">
     <h2 style="margin-top:0">Datos del pedido</h2>
-    <div class="campo"><label>Código de pedido</label><input id="codigoPed" placeholder="Ej: BS-S1VTE311"></div>
+    <div class="campo"><label>Código de pedido</label><input id="codigoPed" placeholder="Ej: BS-SVZNDT34"></div>
     <div class="campo"><label>Estado</label>
       <select id="estadoPed">
         <option value="0">1 · Pedido recibido</option>
@@ -35,10 +51,13 @@
         <option value="4">5 · Entregado</option>
       </select>
     </div>
-    <div class="campo"><label>Total en pesos (opcional, ej: 356000)</label><input id="totalPed" type="number" placeholder="356000"></div>
-    <div class="campo"><label>Productos (uno por línea: "Aire acondicionado split inverter x1 = 340500")</label>
-      <textarea id="itemsPed" rows="4" placeholder="Aire acondicionado split inverter x1 = 340500"></textarea>
+
+    <div class="campo">
+      <label>Productos</label>
+      <div id="listaProductos" class="prod-lista"></div>
+      <button class="btn sec mini" type="button" id="btnAgregarProd">+ Agregar producto</button>
     </div>
+
     <div class="fila">
       <button class="btn" id="generarBtn" type="button">Generar link seguimiento</button>
       <button class="btn sec" id="copiarBtn" type="button">Copiar link</button>
@@ -99,34 +118,50 @@ function codificarB64(obj) {
     .replace(/=+$/, '');
 }
 
-function parsearItems(texto) {
-  const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
-  const items = [];
-  let suma = 0;
-  lineas.forEach(linea => {
-    const match = linea.match(/^(.*?)\s*x(\d+)\s*(?:=|—|-|\$)?\s*\$?([\d.,]+)?$/i);
-    if (match && match[3]) {
-      const nombre = match[1].trim();
-      const cant = parseInt(match[2], 10) || 1;
-      const subtotalLinea = parseInt(match[3].replace(/\D/g, ''), 10) || 0;
-      const precio = cant > 0 ? Math.round(subtotalLinea / cant) : subtotalLinea;
-      items.push({ nombre, cant, precio });
-      suma += subtotalLinea;
-    } else if (match) {
-      items.push({ nombre: match[1].trim(), cant: parseInt(match[2], 10) || 1, precio: 0 });
+function agregarFilaProducto(item = {}) {
+  const cont = document.getElementById('listaProductos');
+  const fila = document.createElement('div');
+  fila.className = 'prod-fila';
+  fila.innerHTML = ''
+    + '<input class="p-nombre" type="text" placeholder="Nombre del producto" value="' + (item.nombre || '').replace(/"/g, '&quot;') + '">'
+    + '<input class="p-cant" type="number" min="1" placeholder="Cant." value="' + (item.cant || 1) + '">'
+    + '<input class="p-precio" type="number" min="0" placeholder="Precio unit. $" value="' + (item.precio ?? '') + '">'
+    + '<button class="btn sec mini p-quitar" type="button">Quitar</button>';
+  fila.querySelector('.p-quitar').addEventListener('click', () => {
+    if (cont.children.length > 1) {
+      fila.remove();
     } else {
-      items.push({ nombre: linea, cant: 1, precio: 0 });
+      fila.querySelector('.p-nombre').value = '';
+      fila.querySelector('.p-cant').value = '1';
+      fila.querySelector('.p-precio').value = '';
     }
   });
-  return { items, suma };
+  cont.appendChild(fila);
 }
 
-function itemsATexto(items) {
-  if (!Array.isArray(items) || !items.length) return '';
-  return items.map(i => {
-    const sub = (Number(i.cant) || 1) * (Number(i.precio) || 0);
-    return i.nombre + ' x' + (Number(i.cant) || 1) + (sub ? ' = ' + sub : '');
-  }).join('\n');
+function setearProductos(items) {
+  const cont = document.getElementById('listaProductos');
+  cont.innerHTML = '';
+  const lista = Array.isArray(items) && items.length ? items : [{}];
+  lista.forEach(i => agregarFilaProducto(i));
+}
+
+function leerProductos() {
+  const filas = Array.from(document.querySelectorAll('#listaProductos .prod-fila'));
+  const items = [];
+  let subtotal = 0;
+
+  filas.forEach(fila => {
+    const nombre = fila.querySelector('.p-nombre').value.trim();
+    const cant = Math.max(1, parseInt(fila.querySelector('.p-cant').value, 10) || 1);
+    const precio = Math.max(0, parseInt((fila.querySelector('.p-precio').value || '0').replace(/\D/g, ''), 10) || 0);
+    if (nombre || precio > 0) {
+      items.push({ nombre: nombre || 'Producto', cant, precio });
+      subtotal += cant * precio;
+    }
+  });
+
+  return { items, subtotal };
 }
 
 function armarUrlSeg(cod, items, total, estado, facturaUrl) {
@@ -171,8 +206,7 @@ function cargarPedido(codigo) {
 
   document.getElementById('codigoPed').value = item.codigo || '';
   document.getElementById('estadoPed').value = String(item.estado ?? 0);
-  document.getElementById('totalPed').value = item.total || '';
-  document.getElementById('itemsPed').value = itemsATexto(item.items);
+  setearProductos(item.items);
 
   document.getElementById('facLogo').value = item.logo || 'logo-brisasur.png';
   document.getElementById('facNum').value = item.numero || '';
@@ -242,14 +276,13 @@ function generarSeguimiento() {
   const cod = document.getElementById('codigoPed').value.trim();
   if (!cod) { toast('Poné el código de pedido'); return ''; }
   const est = Number(document.getElementById('estadoPed').value) || 0;
-  const parsed = parsearItems(document.getElementById('itemsPed').value);
+  const { items, subtotal } = leerProductos();
   const bonifMonto = Number(document.getElementById('facBonif').value) || 0;
   const senaMonto = Number(document.getElementById('facSena').value) || 0;
   const envio = Number(document.getElementById('facEnvio').value) || 0;
-  const totInput = parseInt(document.getElementById('totalPed').value.replace(/\D/g, '') || '0', 10);
-  const total = totInput || Math.max(0, parsed.suma - bonifMonto + envio);
+  const total = Math.max(0, subtotal - bonifMonto + envio);
 
-  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, ultimaUrlFactura);
+  ultimoLinkSeg = armarUrlSeg(cod, items, total, est, ultimaUrlFactura);
   const box = document.getElementById('resultadoBox');
   box.classList.remove('oculto');
   box.innerHTML = '<b>Link de seguimiento:</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>';
@@ -260,7 +293,7 @@ function generarSeguimiento() {
     codigo: cod,
     estado: est,
     total: total,
-    items: parsed.items,
+    items: items,
     bonifMonto: bonifMonto,
     senaMonto: senaMonto,
     envio: envio,
@@ -280,12 +313,11 @@ function copiarSeguimiento() {
 
 function generarFacturaYSeguimiento() {
   const cod = document.getElementById('codigoPed').value.trim() || 'BS-SIN-COD';
-  const parsed = parsearItems(document.getElementById('itemsPed').value);
+  const { items, subtotal } = leerProductos();
   const bonifMonto = Number(document.getElementById('facBonif').value) || 0;
   const senaMonto = Number(document.getElementById('facSena').value) || 0;
   const envio = Number(document.getElementById('facEnvio').value) || 0;
-  const totManual = Number(document.getElementById('totalPed').value) || 0;
-  const total = totManual || Math.max(0, parsed.suma - bonifMonto + envio);
+  const total = Math.max(0, subtotal - bonifMonto + envio);
   const est = Number(document.getElementById('estadoPed').value) || 0;
 
   const logo = document.getElementById('facLogo').value.trim() || 'logo-brisasur.png';
@@ -309,7 +341,7 @@ function generarFacturaYSeguimiento() {
     dir,
     guia,
     pago,
-    items: parsed.items,
+    items,
     bonifMonto,
     senaMonto,
     envio,
@@ -322,7 +354,7 @@ function generarFacturaYSeguimiento() {
     location.href
   ).href;
 
-  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, ultimaUrlFactura);
+  ultimoLinkSeg = armarUrlSeg(cod, items, total, est, ultimaUrlFactura);
 
   document.getElementById('btnAbrirFac').href = ultimaUrlFactura;
   const box = document.getElementById('facBox');
@@ -334,7 +366,7 @@ function generarFacturaYSeguimiento() {
     codigo: cod,
     estado: est,
     total,
-    items: parsed.items,
+    items,
     logo,
     numero,
     estadoPago,
@@ -356,9 +388,10 @@ function generarFacturaYSeguimiento() {
 }
 
 function limpiarFormulario() {
-  ['codigoPed', 'totalPed', 'itemsPed', 'facNum', 'facCliente', 'facTel', 'facGuia', 'facPago'].forEach(id => {
+  ['codigoPed', 'facNum', 'facCliente', 'facTel', 'facGuia', 'facPago'].forEach(id => {
     document.getElementById(id).value = '';
   });
+  setearProductos([{}]);
   document.getElementById('estadoPed').value = '0';
   document.getElementById('facEstado').value = 'Pagado';
   document.getElementById('facBonif').value = '0';
@@ -370,6 +403,7 @@ function limpiarFormulario() {
   document.getElementById('facBox').classList.add('oculto');
 }
 
+document.getElementById('btnAgregarProd').addEventListener('click', () => agregarFilaProducto());
 document.getElementById('generarBtn').addEventListener('click', generarSeguimiento);
 document.getElementById('copiarBtn').addEventListener('click', copiarSeguimiento);
 document.getElementById('limpiarBtn').addEventListener('click', limpiarFormulario);
@@ -380,6 +414,7 @@ document.getElementById('borrarTodoBtn').addEventListener('click', () => {
   toast('Historial borrado');
 });
 
+setearProductos([{}]);
 renderHistorial();
 </script>
 </body>
