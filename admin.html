@@ -172,7 +172,7 @@ function armarUrlSeg(cod, items, total, estado, facturaUrl) {
     factura: facturaUrl || ''
   };
   return new URL(
-    'pedido.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificarB64(payload)),
+    'envio.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificarB64(payload)),
     location.href
   ).href;
 }
