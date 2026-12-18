@@ -11,70 +11,92 @@
   <a class="logo" href="index.html">Brisa Sur · panel</a>
   <nav><a href="tienda.html">Tienda</a></nav>
 </header>
-<div class="barra">Panel privado · pedidos, estados y facturas</div>
+<div class="barra">Panel local · estados, facturas y link de seguimiento</div>
 <main class="wrap">
-  <h1>Pedidos</h1>
+  <h1>Armar / actualizar seguimiento</h1>
   <div class="caja">
-    <div class="campo"><label>Clave</label><input id="clave" type="password" placeholder="La misma de config.js"></div>
-    <div class="campo"><label>Buscar por código o nombre</label><input id="q" placeholder="BS-XXXXXX o Juan"></div>
-    <button class="btn" id="buscar">Buscar</button>
+    <div class="campo"><label>Código de pedido</label><input id="codigoPed" placeholder="Ej: BS-S1VTE311"></div>
+    <div class="campo"><label>Estado</label>
+      <select id="estadoPed">
+        <option value="0">1 · Pedido recibido</option>
+        <option value="1">2 · Pago acreditado</option>
+        <option value="2">3 · En preparación</option>
+        <option value="3">4 · En camino</option>
+        <option value="4">5 · Entregado</option>
+      </select>
+    </div>
+    <div class="campo"><label>Factura (opcional, ej: facturas/BS-XXXX.pdf o link)</label><input id="facturaPed" placeholder="facturas/BS-XXXX.pdf"></div>
+    <div class="campo"><label>Total en pesos (opcional, ej: 14900)</label><input id="totalPed" type="number" placeholder="14900"></div>
+    <div class="campo"><label>Productos (opcional: uno por línea como "Mini ventilador x1 = 14900")</label>
+      <textarea id="itemsPed" rows="4" placeholder="Mini ventilador USB de escritorio x1 = 14900"></textarea>
+    </div>
+    <div class="fila">
+      <button class="btn" id="generarBtn" type="button">Generar link</button>
+      <button class="btn sec" id="copiarBtn" type="button">Copiar link</button>
+    </div>
+    <div id="resultadoBox" class="aviso oculto" style="margin-top:12px;word-break:break-all"></div>
   </div>
-  <div id="lista"></div>
 </main>
 <footer>Brisa Sur · panel</footer>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script>
-const PASOS = ['Pedido recibido', 'Pago acreditado', 'En preparación', 'En camino', 'Entregado'];
-const clave = document.getElementById('clave');
-clave.value = localStorage.getItem('clavePanel') || CFG.clave || '';
+let ultimoLink = '';
 
-function link(seg) { return new URL('pedido.html?seg=' + encodeURIComponent(seg), location.href).href; }
-
-async function buscar() {
-  const lista = document.getElementById('lista');
-  const k = clave.value.trim();
-  if (!k) { lista.innerHTML = '<p class="vacio">Poné la clave.</p>'; return; }
-  localStorage.setItem('clavePanel', k);
-  lista.innerHTML = '<p class="vacio">Buscando...</p>';
-  try {
-    const r = await fetch(CFG.script + '?accion=buscar&clave=' + encodeURIComponent(k) + '&t=' + encodeURIComponent(document.getElementById('q').value.trim()));
-    const j = await r.json();
-    if (!j.ok) { lista.innerHTML = '<p class="vacio">Clave incorrecta.</p>'; return; }
-    if (!j.pedidos.length) { lista.innerHTML = '<p class="vacio">Sin resultados.</p>'; return; }
-    lista.innerHTML = j.pedidos.reverse().map(function (p) {
-      const est = Number(p.estado) || 0;
-      return '<div class="caja"><div class="tot big" style="border:0;margin:0;padding:0;font-size:15px"><span>' + p.codigo + '</span><span>' + money(p.total) + '</span></div>'
-        + '<p class="sub" style="margin:6px 0 10px">' + p.nombre + ' · ' + p.tel + ' · CP ' + p.cp + ' · ' + p.zona + '</p>'
-        + '<div class="campo"><label>Estado</label><select data-est="' + p.codigo + '">' + PASOS.map(function (t, i) {
-            return '<option value="' + i + '"' + (i === est ? ' selected' : '') + '>' + t + '</option>';
-          }).join('') + '</select></div>'
-        + '<div class="campo"><label>Factura (link al PDF subido a facturas/)</label><input data-fac="' + p.codigo + '" value="' + (p.factura || '') + '" placeholder="facturas/' + p.codigo + '.pdf"></div>'
-        + '<div class="fila"><button class="btn" onclick="guardar(\'' + p.codigo + '\')">Guardar</button>'
-        + '<a class="btn sec" href="' + link(p.codigo) + '" target="_blank" rel="noopener">Ver</a></div>'
-        + '<button class="btn sec" style="margin-top:9px" onclick="copiar(\'' + p.codigo + '\',this)">Copiar link para el cliente</button>'
-        + '</div>';
-    }).join('');
-  } catch (e) {
-    lista.innerHTML = '<p class="vacio">No se pudo conectar con la planilla.</p>';
-  }
-}
-
-async function guardar(seg) {
-  const est = document.querySelector('[data-est="' + seg + '"]').value;
-  const fac = document.querySelector('[data-fac="' + seg + '"]').value.trim();
-  await fetch(CFG.script, {
-    method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ clave: clave.value.trim(), accion: 'estado', codigo: seg, estado: Number(est), factura: fac })
+function parsearItems(texto) {
+  const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
+  const items = [];
+  let suma = 0;
+  lineas.forEach(linea => {
+    const match = linea.match(/^(.*?)\s*x(\d+)\s*(?:=\s*\$?([\d.,]+))?$/i);
+    if (match) {
+      const nombre = match[1].trim();
+      const cant = parseInt(match[2], 10) || 1;
+      const subtotalLinea = match[3] ? parseInt(match[3].replace(/\D/g, ''), 10) : 0;
+      const precio = cant > 0 ? Math.round(subtotalLinea / cant) : subtotalLinea;
+      items.push({ nombre, cant, precio });
+      suma += subtotalLinea;
+    } else {
+      items.push({ nombre: linea, cant: 1, precio: 0 });
+    }
   });
-  toast('Guardado');
+  return { items, suma };
 }
 
-function copiar(seg, b) {
-  const txt = 'Hola ' + '', t = link(seg);
-  navigator.clipboard.writeText(t).then(function () { b.textContent = 'Copiado'; setTimeout(function () { b.textContent = 'Copiar link para el cliente'; }, 1600); });
+function generarLink() {
+  const cod = document.getElementById('codigoPed').value.trim();
+  if (!cod) { toast('Poné el código de pedido'); return; }
+  const est = Number(document.getElementById('estadoPed').value) || 0;
+  const fac = document.getElementById('facturaPed').value.trim();
+  const parsed = parsearItems(document.getElementById('itemsPed').value);
+  const totInput = parseInt(document.getElementById('totalPed').value.replace(/\D/g, '') || '0', 10);
+  const total = totInput || parsed.suma || 0;
+
+  const payload = {
+    items: parsed.items,
+    total: total,
+    estado: est,
+    factura: fac
+  };
+  const codificado = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  ultimoLink = new URL(
+    'pedido.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificado),
+    location.href
+  ).href;
+
+  const box = document.getElementById('resultadoBox');
+  box.classList.remove('oculto');
+  box.innerHTML = '<b>Link listo para el cliente:</b><br><a href="' + ultimoLink + '" target="_blank" rel="noopener">' + ultimoLink + '</a>';
 }
 
-document.getElementById('buscar').onclick = buscar;
-clave.addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
-document.getElementById('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') buscar(); });
+function copiarLink() {
+  if (!ultimoLink) generarLink();
+  if (!ultimoLink) return;
+  navigator.clipboard.writeText(ultimoLink).then(() => toast('Link copiado'));
+}
+
+document.getElementById('generarBtn').addEventListener('click', generarLink);
+document.getElementById('copiarBtn').addEventListener('click', copiarLink);
+</script>
+</body>
+</html>
