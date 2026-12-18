@@ -3,7 +3,7 @@ const CFG = {
   tienda: 'Brisa Sur',
   bot: '9233183719:AAE8cPT1ukjwyfy-p4wbz3Oc0M9zkoOGsLE',
   chat: '7524834601',
-  wsp: '5491166798131',
+  wsp: '5491166798131', // <-- Reemplazá este número por tu WhatsApp Business
   desde: 250000
 };
 /* ===================================== */
