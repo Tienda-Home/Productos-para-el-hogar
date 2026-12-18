@@ -6,29 +6,89 @@
 <title>Comprobante · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
 <style>
-  .fac-wrap { max-width: 780px; margin: 20px auto; padding: 0 14px; }
-  .fac-card { background: #fff; color: #111827; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
-  .fac-top { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #0f2942; padding-bottom: 14px; flex-wrap: wrap; }
-  .fac-brand { font-size: 22px; font-weight: 800; color: #0f2942; }
-  .fac-meta { text-align: right; font-size: 13px; color: #4b5563; }
-  .fac-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #0369a1; margin-top: 6px; }
-  .fac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; font-size: 14px; }
-  .fac-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; line-height: 1.45; }
-  .fac-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-  .fac-table th, .fac-table td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
-  .fac-table th { background: #f1f5f9; color: #0f2942; font-weight: 700; }
-  .fac-num { text-align: right; white-space: nowrap; }
-  .fac-totales { margin-top: 16px; margin-left: auto; max-width: 320px; font-size: 14px; }
-  .fac-totales div { display: flex; justify-content: space-between; padding: 6px 0; }
-  .fac-totales .grand { font-size: 18px; font-weight: 800; border-top: 2px solid #0f2942; margin-top: 6px; padding-top: 10px; color: #0f2942; }
-  .fac-nota { margin-top: 18px; font-size: 12px; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 12px; font-weight: 600; }
+  :root {
+    --azul: #0f3a68;
+    --verde: #1b7f48;
+    --borde: #cbd5e1;
+    --gris-bg: #f8fafc;
+    --texto: #0f172a;
+    --muted: #475569;
+  }
+  .fac-wrap { max-width: 860px; margin: 18px auto 32px; padding: 0 12px; }
   .fac-acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
-  @media (max-width: 600px) { .fac-grid { grid-template-columns: 1fr; } .fac-meta { text-align: left; } }
+  .fac-hoja {
+    background: #ffffff;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: 6px;
+    padding: 24px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  }
+  .fac-enc {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 18px;
+    align-items: start;
+    border-bottom: 2px solid var(--azul);
+    padding-bottom: 16px;
+  }
+  .fac-marca-fila { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .fac-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; padding: 4px; }
+  .fac-nombre { font-size: 26px; font-weight: 800; color: var(--verde); line-height: 1.05; }
+  .fac-sub { font-size: 13px; font-weight: 700; color: var(--azul); margin-top: 2px; }
+  .fac-empresa-datos { font-size: 12px; color: var(--muted); line-height: 1.45; }
+
+  .fac-doc-box { border: 1.5px solid var(--azul); border-radius: 4px; overflow: hidden; font-size: 12px; }
+  .fac-doc-aviso { background: var(--azul); color: #fff; text-align: center; font-weight: 700; padding: 5px 8px; letter-spacing: 0.4px; }
+  .fac-doc-titulo { text-align: center; font-weight: 800; color: var(--azul); padding: 8px; border-bottom: 1px solid var(--borde); font-size: 13px; }
+  .fac-doc-nro { text-align: center; font-weight: 800; font-size: 14px; padding: 7px; background: var(--gris-bg); border-bottom: 1px solid var(--borde); }
+  .fac-doc-meta { padding: 8px 10px; line-height: 1.55; }
+  .fac-estado {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1.5px solid var(--verde);
+    color: var(--verde);
+    font-weight: 800;
+    border-radius: 4px;
+    font-size: 11px;
+    margin-left: 4px;
+  }
+
+  .fac-bloques { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
+  .fac-panel { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 12.5px; }
+  .fac-panel-tit { background: var(--azul); color: #fff; font-weight: 700; padding: 6px 10px; font-size: 12px; letter-spacing: 0.3px; }
+  .fac-panel-body { padding: 10px 12px; line-height: 1.55; }
+
+  .fac-tabla-wrap { overflow-x: auto; border: 1px solid var(--borde); border-radius: 4px; }
+  table.fac-tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  .fac-tabla th { background: var(--azul); color: #fff; padding: 8px; text-align: left; font-weight: 700; white-space: nowrap; }
+  .fac-tabla td { padding: 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
+  .fac-tabla tr:nth-child(even) td { background: #f8fafc; }
+  .num { text-align: right; white-space: nowrap; }
+  .cen { text-align: center; white-space: nowrap; }
+
+  .fac-pie-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-top: 16px; align-items: start; }
+  .fac-qr-box { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde); border-radius: 4px; padding: 10px; background: var(--gris-bg); font-size: 12px; }
+  .fac-qr-box img { width: 78px; height: 78px; border: 1px solid var(--borde); background: #fff; }
+
+  .fac-totales { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 13px; }
+  .fac-tot-fila { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #e2e8f0; }
+  .fac-tot-fila.total { background: var(--azul); color: #fff; font-weight: 800; font-size: 15px; border-bottom: 0; }
+  .fac-letras { padding: 8px 12px; font-size: 11.5px; color: var(--muted); background: var(--gris-bg); border-top: 1px solid var(--borde); }
+
+  .fac-legales { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 16px; margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed var(--borde); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .fac-firma { text-align: center; padding-top: 26px; }
+  .fac-firma-linea { border-top: 1px solid var(--texto); width: 190px; margin: 0 auto 6px; }
+
+  @media (max-width: 700px) {
+    .fac-enc, .fac-bloques, .fac-pie-grid, .fac-legales { grid-template-columns: 1fr; }
+  }
   @media print {
-    header, .barra, footer, .fac-acciones, .volver { display: none !important; }
-    body { background: #fff !important; }
+    header, .barra, footer, .fac-acciones { display: none !important; }
+    body { background: #fff !important; margin: 0; }
     .fac-wrap { margin: 0; padding: 0; max-width: 100%; }
-    .fac-card { box-shadow: none; border-radius: 0; padding: 12px; }
+    .fac-hoja { border: none; box-shadow: none; padding: 8px; }
   }
 </style>
 </head>
@@ -37,7 +97,7 @@
   <a class="logo" href="index.html">Brisa Sur</a>
   <nav><a href="tienda.html">Tienda</a><a href="admin.html">Panel</a></nav>
 </header>
-<div class="barra">Comprobante · Entregas por Andreani</div>
+<div class="barra">Comprobante digital · Entregas por Andreani</div>
 
 <main class="fac-wrap">
   <div class="fac-acciones">
@@ -46,59 +106,103 @@
     <a class="btn sec" id="btnSegLink" href="index.html">Ver seguimiento</a>
   </div>
 
-  <div class="fac-card" id="facturaCard">
-    <div class="fac-top">
+  <article class="fac-hoja" id="hojaFactura">
+    <section class="fac-enc">
       <div>
-        <div class="fac-brand">Brisa Sur</div>
-        <div style="font-size:13px;color:#4b5563;line-height:1.45">
-          Deán Funes 352, Avellaneda, Provincia de Buenos Aires<br>
-          Tel: 1166798131 · brisasurconsultas@gmail.com
+        <div class="fac-marca-fila">
+          <img id="fLogo" class="fac-logo" src="logo-brisasur.png" alt="Logo Brisa Sur">
+          <div>
+            <div class="fac-nombre">Brisa Sur</div>
+            <div class="fac-sub">Soluciones para el Hogar y Climatización</div>
+          </div>
+        </div>
+        <div class="fac-empresa-datos">
+          <b>Dirección:</b> Deán Funes 352, Avellaneda, Provincia de Buenos Aires<br>
+          <b>Teléfono:</b> 1166798131 · <b>Gmail:</b> brisasurconsultas@gmail.com<br>
+          <span id="fFiscal"><b>Condición:</b> Monotributo / Comercio local · <b>CUIT:</b> A confirmar</span>
         </div>
       </div>
-      <div class="fac-meta">
-        <div><b id="fNumero">COMP-0001</b></div>
-        <div>Pedido: <b id="fCodigo">-</b></div>
-        <div>Fecha: <span id="fFecha">-</span></div>
-        <div class="fac-badge" id="fEstado">Emitido</div>
+
+      <div class="fac-doc-box">
+        <div class="fac-doc-aviso">DOCUMENTO NO VÁLIDO COMO FACTURA</div>
+        <div class="fac-doc-titulo">COMPROBANTE DE COMPRA / RECIBO DE PEDIDO</div>
+        <div class="fac-doc-nro">N° <span id="fNumero">COMP-0001</span></div>
+        <div class="fac-doc-meta">
+          <div><b>Fecha de emisión:</b> <span id="fFecha">-</span></div>
+          <div><b>Código de pedido:</b> <span id="fCodigo">-</span></div>
+          <div><b>Medio de pago:</b> <span id="fPago">A confirmar</span></div>
+          <div><b>Estado:</b> <span class="fac-estado" id="fEstado">EMITIDO</span></div>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <div class="fac-grid">
-      <div class="fac-box">
-        <b>Cliente</b><br>
-        <span id="fCliente">Consumidor final</span><br>
-        <span id="fDoc"></span><br>
-        <span id="fTel"></span>
+    <section class="fac-bloques">
+      <div class="fac-panel">
+        <div class="fac-panel-tit">CLIENTE / DESTINATARIO</div>
+        <div class="fac-panel-body">
+          <div><b>Nombre:</b> <span id="fCliente">Consumidor final</span></div>
+          <div><b>DNI / CUIT:</b> <span id="fDoc">No informado</span></div>
+          <div><b>WhatsApp / Tel:</b> <span id="fTel">No informado</span></div>
+          <div><b>Condición:</b> <span id="fCondCliente">Consumidor Final</span></div>
+        </div>
       </div>
-      <div class="fac-box">
-        <b>Entrega y pago</b><br>
-        <span id="fDir">Deán Funes 352, Avellaneda, Provincia de Buenos Aires</span><br>
-        <span id="fPago">A confirmar</span>
+
+      <div class="fac-panel">
+        <div class="fac-panel-tit">DATOS DE ENTREGA Y ENVÍO</div>
+        <div class="fac-panel-body">
+          <div><b>Dirección:</b> <span id="fDir">Deán Funes 352, Avellaneda, Provincia de Buenos Aires</span></div>
+          <div><b>Transporte:</b> <span id="fTransporte">Andreani Envíos</span></div>
+          <div><b>Guía / Tracking:</b> <span id="fGuia">Pendiente de despacho</span></div>
+          <div><b>Demora estimada:</b> <span id="fDemora">BA 24–48 h · Resto 3–6 días</span></div>
+        </div>
       </div>
+    </section>
+
+    <div class="fac-tabla-wrap">
+      <table class="fac-tabla">
+        <thead>
+          <tr>
+            <th>Código</th>
+            <th>Descripción / Producto</th>
+            <th class="cen">Cant.</th>
+            <th class="num">P. Unit.</th>
+            <th class="cen">Bonif.</th>
+            <th class="num">Subtotal</th>
+          </tr>
+        </thead>
+        <tbody id="fItems"></tbody>
+      </table>
     </div>
 
-    <table class="fac-table">
-      <thead>
-        <tr>
-          <th>Producto</th>
-          <th class="fac-num">Cant.</th>
-          <th class="fac-num">Unit.</th>
-          <th class="fac-num">Subtotal</th>
-        </tr>
-      </thead>
-      <tbody id="fItems"></tbody>
-    </table>
+    <section class="fac-pie-grid">
+      <div class="fac-qr-box">
+        <img id="fQr" alt="QR de seguimiento">
+        <div>
+          <b>Seguimiento online</b><br>
+          Escaneá o usá el botón <i>Ver seguimiento</i> para consultar el estado de tu pedido.
+        </div>
+      </div>
 
-    <div class="fac-totales">
-      <div><span>Subtotal</span><b id="fSubtotal">$0</b></div>
-      <div><span>Envío</span><b id="fEnvio">$0</b></div>
-      <div class="grand"><span>Total</span><b id="fTotal">$0</b></div>
-    </div>
+      <div class="fac-totales">
+        <div class="fac-tot-fila"><span>Subtotal</span><b id="fSubtotal">$0</b></div>
+        <div class="fac-tot-fila"><span>Bonificaciones / Descuentos</span><b id="fBonif">$0</b></div>
+        <div class="fac-tot-fila"><span>Envío</span><b id="fEnvio">$0</b></div>
+        <div class="fac-tot-fila total"><span>TOTAL GENERAL</span><b id="fTotal">$0</b></div>
+        <div class="fac-letras" id="fLetras"></div>
+      </div>
+    </section>
 
-    <div class="fac-nota" id="fNota">
-      Este comprobante no válido como factura.
-    </div>
-  </div>
+    <section class="fac-legales">
+      <div>
+        <b id="fNota">Este comprobante no válido como factura.</b><br>
+        Constancia interna de operación y control de despacho. Garantía sujeta a condiciones del fabricante presentando este comprobante.
+      </div>
+      <div class="fac-firma">
+        <div class="fac-firma-linea"></div>
+        <div id="fFirma">Control de Despacho · Brisa Sur</div>
+      </div>
+    </section>
+  </article>
 </main>
 
 <footer>Brisa Sur · Comprobantes</footer>
@@ -114,46 +218,78 @@ function decodificar(raw) {
   }
 }
 
+function pesosEnLetras(n) {
+  const entero = Math.round(Number(n) || 0);
+  return 'Importe expresado en Pesos Argentinos (ARS): $' + entero.toLocaleString('es-AR');
+}
+
 (function initFactura() {
   const q = new URLSearchParams(location.search);
   const d = decodificar(q.get('d')) || {};
   const fmt = n => (typeof money === 'function' ? money(Number(n) || 0) : '$' + (Number(n) || 0).toLocaleString('es-AR'));
 
   const codigo = d.codigo || q.get('seg') || '-';
+  const logo = document.getElementById('fLogo');
+  if (d.logo) logo.src = d.logo;
+  logo.onerror = function () { this.style.display = 'none'; };
+
   document.getElementById('fNumero').textContent = d.numero || ('COMP-' + codigo);
   document.getElementById('fCodigo').textContent = codigo;
   document.getElementById('fFecha').textContent = d.fecha || new Date().toLocaleDateString('es-AR');
-  document.getElementById('fEstado').textContent = d.estadoPago || 'Emitido';
+  document.getElementById('fPago').textContent = d.pago || 'A confirmar';
+  document.getElementById('fEstado').textContent = (d.estadoPago || 'EMITIDO').toUpperCase();
 
+  if (d.fiscal) document.getElementById('fFiscal').innerHTML = d.fiscal;
   document.getElementById('fCliente').textContent = d.cliente || 'Consumidor final';
-  document.getElementById('fDoc').textContent = d.doc ? 'DNI/CUIT: ' + d.doc : '';
-  document.getElementById('fTel').textContent = d.tel ? 'WhatsApp: ' + d.tel : '';
+  document.getElementById('fDoc').textContent = d.doc || 'No informado';
+  document.getElementById('fTel').textContent = d.tel || 'No informado';
+  document.getElementById('fCondCliente').textContent = d.condCliente || 'Consumidor Final';
 
   document.getElementById('fDir').textContent = d.dir || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires';
-  document.getElementById('fPago').textContent = d.pago || 'A confirmar';
+  document.getElementById('fTransporte').textContent = d.transporte || 'Andreani Envíos';
+  document.getElementById('fGuia').textContent = d.guia || 'Pendiente de despacho';
+  document.getElementById('fDemora').textContent = d.demora || 'BA 24–48 h · Resto 3–6 días';
 
   const items = Array.isArray(d.items) ? d.items : [];
   const tbody = document.getElementById('fItems');
   let sub = 0;
-  tbody.innerHTML = items.length ? items.map(i => {
+  tbody.innerHTML = items.length ? items.map((i, idx) => {
     const cant = Number(i.cant) || 1;
     const precio = Number(i.precio) || 0;
-    const tot = cant * precio;
-    sub += tot;
-    return '<tr><td>' + (i.nombre || 'Producto') + '</td><td class="fac-num">' + cant + '</td><td class="fac-num">' + fmt(precio) + '</td><td class="fac-num">' + fmt(tot) + '</td></tr>';
-  }).join('') : '<tr><td colspan="4">Sin ítems cargados</td></tr>';
+    const bonif = Number(i.bonif) || 0;
+    const bruto = cant * precio;
+    const neto = Math.max(0, bruto - Math.round(bruto * bonif / 100));
+    sub += neto;
+    return '<tr>'
+      + '<td>' + (i.cod || ('BS-' + String(idx + 1).padStart(2, '0'))) + '</td>'
+      + '<td>' + (i.nombre || 'Producto') + '</td>'
+      + '<td class="cen">' + cant + '</td>'
+      + '<td class="num">' + fmt(precio) + '</td>'
+      + '<td class="cen">' + bonif + '%</td>'
+      + '<td class="num">' + fmt(neto) + '</td>'
+      + '</tr>';
+  }).join('') : '<tr><td colspan="6" class="cen">Sin ítems cargados</td></tr>';
 
+  const bonifMonto = Number(d.bonifMonto) || 0;
   const envio = Number(d.envio) || 0;
-  const total = Number(d.total) || (sub + envio);
+  const total = Number(d.total) || Math.max(0, sub - bonifMonto + envio);
+
   document.getElementById('fSubtotal').textContent = fmt(sub);
-  document.getElementById('fEnvio').textContent = envio === 0 ? 'Gratis' : fmt(envio);
+  document.getElementById('fBonif').textContent = bonifMonto ? '-' + fmt(bonifMonto) : '$0';
+  document.getElementById('fEnvio').textContent = envio === 0 ? 'Bonificado / $0' : fmt(envio);
   document.getElementById('fTotal').textContent = fmt(total);
+  document.getElementById('fLetras').textContent = pesosEnLetras(total);
 
   document.getElementById('fNota').textContent = d.nota || 'Este comprobante no válido como factura.';
+  if (d.firma) document.getElementById('fFirma').textContent = d.firma;
 
   const segBtn = document.getElementById('btnSegLink');
-  if (d.segLink) segBtn.href = d.segLink;
-  else if (codigo !== '-') segBtn.href = 'pedido.html?seg=' + encodeURIComponent(codigo);
+  const segUrl = d.segLink || (codigo !== '-' ? new URL('pedido.html?seg=' + encodeURIComponent(codigo), location.href).href : 'index.html');
+  segBtn.href = segUrl;
+
+  const qrImg = document.getElementById('fQr');
+  qrImg.src = 'https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=' + encodeURIComponent(segUrl);
+  qrImg.onerror = function () { this.style.display = 'none'; };
 
   document.getElementById('btnCopiarFac').addEventListener('click', () => {
     navigator.clipboard.writeText(location.href).then(() => {
