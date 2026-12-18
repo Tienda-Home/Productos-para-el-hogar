@@ -21,7 +21,7 @@ function pintarFactura(url) {
   if (!url) { caja.className = 'caja oculto'; return; }
   caja.className = 'caja';
   caja.innerHTML = '<h2 style="margin-top:0">Comprobante</h2>'
-    + '<a class="btn sec" href="' + url + '" target="_blank" rel="noopener">Ver factura</a>';
+    + '<a class="btn sec" href="' + url + '" target="_blank" rel="noopener">Ver / Descargar factura (PDF)</a>';
 }
 
 function decodificarDatos(raw) {
