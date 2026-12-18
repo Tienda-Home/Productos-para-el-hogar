@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=5,user-scalable=yes">
 <title>Comprobante · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
 <style>
@@ -34,15 +34,15 @@
     padding-bottom: 16px;
   }
   .fac-marca-fila { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
-  .fac-logo { width: 64px; height: 64px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; padding: 4px; }
-  .fac-nombre { font-size: 26px; font-weight: 800; color: var(--verde); line-height: 1.05; }
-  .fac-sub { font-size: 13px; font-weight: 700; color: var(--azul); margin-top: 2px; }
-  .fac-empresa-datos { font-size: 12px; color: var(--muted); line-height: 1.45; }
+  .fac-logo { width: 68px; height: 68px; object-fit: contain; border-radius: 8px; border: 1px solid #e2e8f0; background: #fff; padding: 4px; }
+  .fac-nombre { font-size: 28px; font-weight: 800; color: var(--verde); line-height: 1.05; }
+  .fac-sub { font-size: 13.5px; font-weight: 700; color: var(--azul); margin-top: 2px; }
+  .fac-empresa-datos { font-size: 13px; color: var(--muted); line-height: 1.5; }
 
-  .fac-doc-box { border: 1.5px solid var(--azul); border-radius: 4px; overflow: hidden; font-size: 12px; }
-  .fac-doc-aviso { background: var(--azul); color: #fff; text-align: center; font-weight: 700; padding: 5px 8px; letter-spacing: 0.4px; }
+  .fac-doc-box { border: 1.5px solid var(--azul); border-radius: 4px; overflow: hidden; font-size: 12.5px; }
+  .fac-doc-aviso { background: var(--azul); color: #fff; text-align: center; font-weight: 700; padding: 6px 8px; letter-spacing: 0.4px; }
   .fac-doc-titulo { text-align: center; font-weight: 800; color: var(--azul); padding: 8px; border-bottom: 1px solid var(--borde); font-size: 13px; }
-  .fac-doc-nro { text-align: center; font-weight: 800; font-size: 14px; padding: 7px; background: var(--gris-bg); border-bottom: 1px solid var(--borde); }
+  .fac-doc-nro { text-align: center; font-weight: 800; font-size: 14.5px; padding: 7px; background: var(--gris-bg); border-bottom: 1px solid var(--borde); }
   .fac-doc-meta { padding: 8px 10px; line-height: 1.55; }
   .fac-estado {
     display: inline-block;
@@ -56,29 +56,31 @@
   }
 
   .fac-bloques { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 16px 0; }
-  .fac-panel { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 12.5px; }
+  .fac-panel { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 13px; }
   .fac-panel-tit { background: var(--azul); color: #fff; font-weight: 700; padding: 6px 10px; font-size: 12px; letter-spacing: 0.3px; }
   .fac-panel-body { padding: 10px 12px; line-height: 1.55; }
 
   .fac-tabla-wrap { overflow-x: auto; border: 1px solid var(--borde); border-radius: 4px; }
-  table.fac-tabla { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  table.fac-tabla { width: 100%; border-collapse: collapse; font-size: 13px; }
   .fac-tabla th { background: var(--azul); color: #fff; padding: 8px; text-align: left; font-weight: 700; white-space: nowrap; }
   .fac-tabla td { padding: 8px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
   .fac-tabla tr:nth-child(even) td { background: #f8fafc; }
   .num { text-align: right; white-space: nowrap; }
   .cen { text-align: center; white-space: nowrap; }
 
-  .fac-pie-grid { display: grid; grid-template-columns: 1fr 1.1fr; gap: 18px; margin-top: 16px; align-items: start; }
-  .fac-qr-box { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde); border-radius: 4px; padding: 10px; background: var(--gris-bg); font-size: 12px; }
-  .fac-qr-box img { width: 78px; height: 78px; border: 1px solid var(--borde); background: #fff; }
+  .fac-pie-grid { display: grid; grid-template-columns: 1fr 1.15fr; gap: 18px; margin-top: 16px; align-items: start; }
+  .fac-qr-box { display: flex; gap: 12px; align-items: center; border: 1px solid var(--borde); border-radius: 4px; padding: 10px; background: var(--gris-bg); font-size: 12.5px; }
+  .fac-qr-box img { width: 82px; height: 82px; border: 1px solid var(--borde); background: #fff; }
   .fac-qr-link { display: block; margin-top: 4px; word-break: break-all; font-size: 11px; color: var(--azul); }
 
-  .fac-totales { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 13px; }
+  .fac-totales { border: 1px solid var(--borde); border-radius: 4px; overflow: hidden; font-size: 13.5px; }
   .fac-tot-fila { display: flex; justify-content: space-between; padding: 7px 12px; border-bottom: 1px solid #e2e8f0; }
-  .fac-tot-fila.total { background: var(--azul); color: #fff; font-weight: 800; font-size: 15px; border-bottom: 0; }
-  .fac-letras { padding: 8px 12px; font-size: 11.5px; color: var(--muted); background: var(--gris-bg); border-top: 1px solid var(--borde); }
+  .fac-tot-fila.total { background: var(--azul); color: #fff; font-weight: 800; font-size: 15.5px; border-bottom: 0; }
+  .fac-tot-fila.sena { background: #f0fdf4; color: #166534; font-weight: 700; }
+  .fac-tot-fila.saldo { background: #fffbeb; color: #92400e; font-weight: 800; border-bottom: 0; }
+  .fac-letras { padding: 8px 12px; font-size: 12px; color: var(--muted); background: var(--gris-bg); border-top: 1px solid var(--borde); }
 
-  .fac-legales { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 16px; margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed var(--borde); font-size: 11.5px; color: var(--muted); line-height: 1.5; }
+  .fac-legales { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 16px; margin-top: 18px; padding-top: 14px; border-top: 1.5px dashed var(--borde); font-size: 12px; color: var(--muted); line-height: 1.5; }
   .fac-firma { text-align: center; padding-top: 26px; }
   .fac-firma-linea { border-top: 1px solid var(--texto); width: 190px; margin: 0 auto 6px; }
 
@@ -89,7 +91,9 @@
     header, .barra, footer, .fac-acciones { display: none !important; }
     body { background: #fff !important; margin: 0; }
     .fac-wrap { margin: 0; padding: 0; max-width: 100%; }
-    .fac-hoja { border: none; box-shadow: none; padding: 8px; }
+    .fac-hoja { border: none; box-shadow: none; padding: 14px; font-size: 14px; }
+    .fac-nombre { font-size: 30px; }
+    .fac-empresa-datos, .fac-panel, .fac-tabla, .fac-totales { font-size: 14px; }
   }
 </style>
 </head>
@@ -187,6 +191,8 @@
         <div class="fac-tot-fila"><span>Bonificaciones / Descuentos</span><b id="fBonif">$0</b></div>
         <div class="fac-tot-fila"><span>Envío</span><b id="fEnvio">$0</b></div>
         <div class="fac-tot-fila total"><span>TOTAL GENERAL</span><b id="fTotal">$0</b></div>
+        <div class="fac-tot-fila sena oculto" id="filaSena"><span>Seña abonada (50%)</span><b id="fSena">$0</b></div>
+        <div class="fac-tot-fila saldo oculto" id="filaSaldo"><span>Saldo a abonar en entrega</span><b id="fSaldo">$0</b></div>
         <div class="fac-letras" id="fLetras"></div>
       </div>
     </section>
@@ -277,7 +283,18 @@ function pesosEnLetras(n) {
   document.getElementById('fBonif').textContent = bonifMonto ? '-' + fmt(bonifMonto) : '$0';
   document.getElementById('fEnvio').textContent = envio === 0 ? 'Bonificado / $0' : fmt(envio);
   document.getElementById('fTotal').textContent = fmt(total);
-  document.getElementById('fLetras').textContent = pesosEnLetras(total);
+
+  const senaMonto = Number(d.senaMonto) || 0;
+  if (senaMonto > 0) {
+    const saldo = Math.max(0, total - senaMonto);
+    document.getElementById('filaSena').classList.remove('oculto');
+    document.getElementById('filaSaldo').classList.remove('oculto');
+    document.getElementById('fSena').textContent = '-' + fmt(senaMonto);
+    document.getElementById('fSaldo').textContent = fmt(saldo);
+    document.getElementById('fLetras').textContent = pesosEnLetras(saldo) + ' (saldo a abonar en entrega)';
+  } else {
+    document.getElementById('fLetras').textContent = pesosEnLetras(total);
+  }
 
   document.getElementById('fNota').textContent = d.nota || 'Este comprobante no válido como factura.';
   if (d.firma) document.getElementById('fFirma').textContent = d.firma;
