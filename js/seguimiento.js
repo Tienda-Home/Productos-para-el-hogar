@@ -21,10 +21,12 @@ function pintarFactura(url) {
 function decodificarDatos(raw) {
   if (!raw) return null;
   try {
-    return JSON.parse(decodeURIComponent(escape(atob(raw))));
+    let norm = decodeURIComponent(raw).replace(/-/g, '+').replace(/_/g, '/');
+    while (norm.length % 4) norm += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(norm))));
   } catch (e) {
     try {
-      return JSON.parse(decodeURIComponent(atob(raw)));
+      return JSON.parse(decodeURIComponent(escape(atob(raw))));
     } catch (e2) {
       return null;
     }
@@ -51,7 +53,8 @@ function initSeguimiento() {
   if (datos && (Array.isArray(datos.items) || typeof datos.estado !== 'undefined')) {
     pintar(datos, seg);
   } else {
-    document.getElementById('seg').innerHTML = '<p class="vacio">No encontramos el pedido ' + seg + '.</p>';
+    // Link corto sin parámetro d=: muestra Pedido recibido sin factura
+    pintar({ estado: 0, factura: '' }, seg);
   }
 }
 
