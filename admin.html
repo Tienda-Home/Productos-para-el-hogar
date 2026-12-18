@@ -35,9 +35,9 @@
         <option value="4">5 · Entregado</option>
       </select>
     </div>
-    <div class="campo"><label>Total en pesos (opcional, ej: 14900)</label><input id="totalPed" type="number" placeholder="14900"></div>
-    <div class="campo"><label>Productos (uno por línea: "Mini ventilador x1 = 14900")</label>
-      <textarea id="itemsPed" rows="4" placeholder="Mini ventilador USB de escritorio x1 = 14900"></textarea>
+    <div class="campo"><label>Total en pesos (opcional, ej: 356000)</label><input id="totalPed" type="number" placeholder="356000"></div>
+    <div class="campo"><label>Productos (uno por línea: "Aire acondicionado split inverter x1 = 340500")</label>
+      <textarea id="itemsPed" rows="4" placeholder="Aire acondicionado split inverter x1 = 340500"></textarea>
     </div>
     <div class="fila">
       <button class="btn" id="generarBtn" type="button">Generar link seguimiento</button>
@@ -64,6 +64,7 @@
     <div class="campo"><label>N° guía Andreani (opcional)</label><input id="facGuia" placeholder="AND-000000000"></div>
     <div class="campo"><label>Medio de pago</label><input id="facPago" placeholder="Transferencia / Tarjeta / Contra entrega"></div>
     <div class="campo"><label>Bonificación en pesos ($)</label><input id="facBonif" type="number" value="0"></div>
+    <div class="campo"><label>Seña abonada en pesos (opcional, ej: mitad del total)</label><input id="facSena" type="number" value="0"></div>
     <div class="campo"><label>Envío ($)</label><input id="facEnvio" type="number" value="0"></div>
     <div class="campo"><label>Nota al pie</label><input id="facNota" value="Este comprobante no válido como factura."></div>
     <div class="fila">
@@ -103,14 +104,16 @@ function parsearItems(texto) {
   const items = [];
   let suma = 0;
   lineas.forEach(linea => {
-    const match = linea.match(/^(.*?)\s*x(\d+)\s*(?:=\s*\$?([\d.,]+))?$/i);
-    if (match) {
+    const match = linea.match(/^(.*?)\s*x(\d+)\s*(?:=|—|-|\$)?\s*\$?([\d.,]+)?$/i);
+    if (match && match[3]) {
       const nombre = match[1].trim();
       const cant = parseInt(match[2], 10) || 1;
-      const subtotalLinea = match[3] ? parseInt(match[3].replace(/\D/g, ''), 10) : 0;
+      const subtotalLinea = parseInt(match[3].replace(/\D/g, ''), 10) || 0;
       const precio = cant > 0 ? Math.round(subtotalLinea / cant) : subtotalLinea;
       items.push({ nombre, cant, precio });
       suma += subtotalLinea;
+    } else if (match) {
+      items.push({ nombre: match[1].trim(), cant: parseInt(match[2], 10) || 1, precio: 0 });
     } else {
       items.push({ nombre: linea, cant: 1, precio: 0 });
     }
@@ -180,6 +183,7 @@ function cargarPedido(codigo) {
   document.getElementById('facGuia').value = item.guia || '';
   document.getElementById('facPago').value = item.pago || '';
   document.getElementById('facBonif').value = item.bonifMonto ?? 0;
+  document.getElementById('facSena').value = item.senaMonto ?? 0;
   document.getElementById('facEnvio').value = item.envio ?? 0;
   document.getElementById('facNota').value = item.nota || 'Este comprobante no válido como factura.';
 
@@ -240,6 +244,7 @@ function generarSeguimiento() {
   const est = Number(document.getElementById('estadoPed').value) || 0;
   const parsed = parsearItems(document.getElementById('itemsPed').value);
   const bonifMonto = Number(document.getElementById('facBonif').value) || 0;
+  const senaMonto = Number(document.getElementById('facSena').value) || 0;
   const envio = Number(document.getElementById('facEnvio').value) || 0;
   const totInput = parseInt(document.getElementById('totalPed').value.replace(/\D/g, '') || '0', 10);
   const total = totInput || Math.max(0, parsed.suma - bonifMonto + envio);
@@ -257,6 +262,7 @@ function generarSeguimiento() {
     total: total,
     items: parsed.items,
     bonifMonto: bonifMonto,
+    senaMonto: senaMonto,
     envio: envio,
     urlSeguimiento: ultimoLinkSeg,
     urlFactura: ultimaUrlFactura,
@@ -276,6 +282,7 @@ function generarFacturaYSeguimiento() {
   const cod = document.getElementById('codigoPed').value.trim() || 'BS-SIN-COD';
   const parsed = parsearItems(document.getElementById('itemsPed').value);
   const bonifMonto = Number(document.getElementById('facBonif').value) || 0;
+  const senaMonto = Number(document.getElementById('facSena').value) || 0;
   const envio = Number(document.getElementById('facEnvio').value) || 0;
   const totManual = Number(document.getElementById('totalPed').value) || 0;
   const total = totManual || Math.max(0, parsed.suma - bonifMonto + envio);
@@ -304,6 +311,7 @@ function generarFacturaYSeguimiento() {
     pago,
     items: parsed.items,
     bonifMonto,
+    senaMonto,
     envio,
     total,
     nota
@@ -336,6 +344,7 @@ function generarFacturaYSeguimiento() {
     guia,
     pago,
     bonifMonto,
+    senaMonto,
     envio,
     nota,
     urlFactura: ultimaUrlFactura,
@@ -353,6 +362,7 @@ function limpiarFormulario() {
   document.getElementById('estadoPed').value = '0';
   document.getElementById('facEstado').value = 'Pagado';
   document.getElementById('facBonif').value = '0';
+  document.getElementById('facSena').value = '0';
   document.getElementById('facEnvio').value = '0';
   ultimoLinkSeg = '';
   ultimaUrlFactura = '';
