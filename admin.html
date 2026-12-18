@@ -13,8 +13,10 @@
 </header>
 <div class="barra">Panel local · estados, facturas y link de seguimiento</div>
 <main class="wrap">
-  <h1>Armar / actualizar seguimiento</h1>
+  <h1>Seguimiento y comprobante</h1>
+
   <div class="caja">
+    <h2 style="margin-top:0">Datos del pedido</h2>
     <div class="campo"><label>Código de pedido</label><input id="codigoPed" placeholder="Ej: BS-S1VTE311"></div>
     <div class="campo"><label>Estado</label>
       <select id="estadoPed">
@@ -25,23 +27,50 @@
         <option value="4">5 · Entregado</option>
       </select>
     </div>
-    <div class="campo"><label>Factura (opcional, ej: facturas/BS-XXXX.pdf o link)</label><input id="facturaPed" placeholder="facturas/BS-XXXX.pdf"></div>
     <div class="campo"><label>Total en pesos (opcional, ej: 14900)</label><input id="totalPed" type="number" placeholder="14900"></div>
-    <div class="campo"><label>Productos (opcional: uno por línea como "Mini ventilador x1 = 14900")</label>
+    <div class="campo"><label>Productos (uno por línea: "Mini ventilador x1 = 14900")</label>
       <textarea id="itemsPed" rows="4" placeholder="Mini ventilador USB de escritorio x1 = 14900"></textarea>
     </div>
     <div class="fila">
-      <button class="btn" id="generarBtn" type="button">Generar link</button>
+      <button class="btn" id="generarBtn" type="button">Generar link seguimiento</button>
       <button class="btn sec" id="copiarBtn" type="button">Copiar link</button>
     </div>
     <div id="resultadoBox" class="aviso oculto" style="margin-top:12px;word-break:break-all"></div>
+  </div>
+
+  <div class="caja" style="margin-top:16px">
+    <h2 style="margin-top:0">Factura / Comprobante editable</h2>
+    <div class="campo"><label>N° comprobante</label><input id="facNum" placeholder="Ej: COMP-0012"></div>
+    <div class="campo"><label>Estado de pago</label>
+      <select id="facEstado">
+        <option value="Pagado">Pagado</option>
+        <option value="Seña 50% acreditada">Seña 50% acreditada</option>
+        <option value="Pendiente">Pendiente</option>
+      </select>
+    </div>
+    <div class="campo"><label>Cliente</label><input id="facCliente" placeholder="Nombre y apellido"></div>
+    <div class="campo"><label>DNI / CUIT (opcional)</label><input id="facDoc" placeholder="20-12345678-9"></div>
+    <div class="campo"><label>WhatsApp</label><input id="facTel" placeholder="11XXXXXXXX"></div>
+    <div class="campo"><label>Dirección y CP</label><input id="facDir" placeholder="Calle 123 · CP 1865"></div>
+    <div class="campo"><label>Medio de pago</label><input id="facPago" placeholder="Transferencia / Tarjeta / Contra entrega"></div>
+    <div class="campo"><label>Envío ($)</label><input id="facEnvio" type="number" value="0"></div>
+    <div class="campo"><label>Nota al pie</label><input id="facNota" value="Este comprobante no válido como factura."></div>
+    <div class="fila">
+      <button class="btn" type="button" id="btnGenFac">Generar factura + seguimiento</button>
+      <a class="btn sec" id="btnAbrirFac" target="_blank" rel="noopener">Abrir factura / PDF</a>
+    </div>
+    <div id="facBox" class="aviso oculto" style="margin-top:12px;word-break:break-all"></div>
   </div>
 </main>
 <footer>Brisa Sur · panel</footer>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script>
-let ultimoLink = '';
+let ultimoLinkSeg = '';
+
+function codificarB64(obj) {
+  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+}
 
 function parsearItems(texto) {
   const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
@@ -63,40 +92,84 @@ function parsearItems(texto) {
   return { items, suma };
 }
 
-function generarLink() {
+function armarUrlSeg(cod, items, total, estado, facturaUrl) {
+  const payload = {
+    items: items,
+    total: total,
+    estado: estado,
+    factura: facturaUrl || ''
+  };
+  return new URL(
+    'pedido.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificarB64(payload)),
+    location.href
+  ).href;
+}
+
+function generarSeguimiento() {
   const cod = document.getElementById('codigoPed').value.trim();
-  if (!cod) { toast('Poné el código de pedido'); return; }
+  if (!cod) { toast('Poné el código de pedido'); return ''; }
   const est = Number(document.getElementById('estadoPed').value) || 0;
-  const fac = document.getElementById('facturaPed').value.trim();
   const parsed = parsearItems(document.getElementById('itemsPed').value);
   const totInput = parseInt(document.getElementById('totalPed').value.replace(/\D/g, '') || '0', 10);
   const total = totInput || parsed.suma || 0;
 
-  const payload = {
+  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, '');
+  const box = document.getElementById('resultadoBox');
+  box.classList.remove('oculto');
+  box.innerHTML = '<b>Link de seguimiento:</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>';
+  return ultimoLinkSeg;
+}
+
+function copiarSeguimiento() {
+  const url = ultimoLinkSeg || generarSeguimiento();
+  if (!url) return;
+  navigator.clipboard.writeText(url).then(() => toast('Link copiado'));
+}
+
+function generarFacturaYSeguimiento() {
+  const cod = document.getElementById('codigoPed').value.trim() || 'BS-SIN-COD';
+  const parsed = parsearItems(document.getElementById('itemsPed').value);
+  const envio = Number(document.getElementById('facEnvio').value) || 0;
+  const totManual = Number(document.getElementById('totalPed').value) || 0;
+  const total = totManual || (parsed.suma + envio);
+  const est = Number(document.getElementById('estadoPed').value) || 0;
+
+  const payloadFac = {
+    numero: document.getElementById('facNum').value.trim() || ('COMP-' + cod),
+    codigo: cod,
+    fecha: new Date().toLocaleDateString('es-AR'),
+    estadoPago: document.getElementById('facEstado').value,
+    cliente: document.getElementById('facCliente').value.trim() || 'Consumidor final',
+    doc: document.getElementById('facDoc').value.trim(),
+    tel: document.getElementById('facTel').value.trim(),
+    dir: document.getElementById('facDir').value.trim() || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires',
+    pago: document.getElementById('facPago').value.trim() || 'A confirmar',
     items: parsed.items,
+    envio: envio,
     total: total,
-    estado: est,
-    factura: fac
+    nota: document.getElementById('facNota').value.trim() || 'Este comprobante no válido como factura.',
+    segLink: armarUrlSeg(cod, parsed.items, total, est, '')
   };
-  const codificado = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-  ultimoLink = new URL(
-    'pedido.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificado),
+
+  const urlFactura = new URL(
+    'factura.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificarB64(payloadFac)),
     location.href
   ).href;
 
-  const box = document.getElementById('resultadoBox');
+  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, urlFactura);
+
+  document.getElementById('btnAbrirFac').href = urlFactura;
+  const box = document.getElementById('facBox');
   box.classList.remove('oculto');
-  box.innerHTML = '<b>Link listo para el cliente:</b><br><a href="' + ultimoLink + '" target="_blank" rel="noopener">' + ultimoLink + '</a>';
+  box.innerHTML = '<b>Link de factura (PDF):</b><br><a href="' + urlFactura + '" target="_blank" rel="noopener">' + urlFactura + '</a>'
+    + '<br><br><b>Link de seguimiento actualizado (con factura):</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>';
+
+  navigator.clipboard.writeText(ultimoLinkSeg).then(() => toast('Link de seguimiento con factura copiado')).catch(() => {});
 }
 
-function copiarLink() {
-  if (!ultimoLink) generarLink();
-  if (!ultimoLink) return;
-  navigator.clipboard.writeText(ultimoLink).then(() => toast('Link copiado'));
-}
-
-document.getElementById('generarBtn').addEventListener('click', generarLink);
-document.getElementById('copiarBtn').addEventListener('click', copiarLink);
+document.getElementById('generarBtn').addEventListener('click', generarSeguimiento);
+document.getElementById('copiarBtn').addEventListener('click', copiarSeguimiento);
+document.getElementById('btnGenFac').addEventListener('click', generarFacturaYSeguimiento);
 </script>
 </body>
 </html>
