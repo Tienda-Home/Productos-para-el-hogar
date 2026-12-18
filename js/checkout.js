@@ -242,3 +242,4 @@ async function enviar(ev) {
 }
 
 document.addEventListener('DOMContentLoaded', initCheckout);
+                                                                                                
