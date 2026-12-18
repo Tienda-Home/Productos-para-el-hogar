@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Comprobante · Brisa Sur</title>
+<link rel="stylesheet" href="css/estilo.css">
+<style>
+  .fac-wrap { max-width: 780px; margin: 20px auto; padding: 0 14px; }
+  .fac-card { background: #fff; color: #111827; border-radius: 12px; padding: 24px; box-shadow: 0 10px 30px rgba(0,0,0,.08); }
+  .fac-top { display: flex; justify-content: space-between; gap: 16px; border-bottom: 2px solid #0f2942; padding-bottom: 14px; flex-wrap: wrap; }
+  .fac-brand { font-size: 22px; font-weight: 800; color: #0f2942; }
+  .fac-meta { text-align: right; font-size: 13px; color: #4b5563; }
+  .fac-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #e0f2fe; color: #0369a1; margin-top: 6px; }
+  .fac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0; font-size: 14px; }
+  .fac-box { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 12px; line-height: 1.45; }
+  .fac-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+  .fac-table th, .fac-table td { padding: 10px 8px; border-bottom: 1px solid #e5e7eb; text-align: left; }
+  .fac-table th { background: #f1f5f9; color: #0f2942; font-weight: 700; }
+  .fac-num { text-align: right; white-space: nowrap; }
+  .fac-totales { margin-top: 16px; margin-left: auto; max-width: 320px; font-size: 14px; }
+  .fac-totales div { display: flex; justify-content: space-between; padding: 6px 0; }
+  .fac-totales .grand { font-size: 18px; font-weight: 800; border-top: 2px solid #0f2942; margin-top: 6px; padding-top: 10px; color: #0f2942; }
+  .fac-nota { margin-top: 18px; font-size: 12px; color: #475569; border-top: 1px dashed #cbd5e1; padding-top: 12px; font-weight: 600; }
+  .fac-acciones { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  @media (max-width: 600px) { .fac-grid { grid-template-columns: 1fr; } .fac-meta { text-align: left; } }
+  @media print {
+    header, .barra, footer, .fac-acciones, .volver { display: none !important; }
+    body { background: #fff !important; }
+    .fac-wrap { margin: 0; padding: 0; max-width: 100%; }
+    .fac-card { box-shadow: none; border-radius: 0; padding: 12px; }
+  }
+</style>
+</head>
+<body data-page="factura">
+<header class="top">
+  <a class="logo" href="index.html">Brisa Sur</a>
+  <nav><a href="tienda.html">Tienda</a><a href="admin.html">Panel</a></nav>
+</header>
+<div class="barra">Comprobante · Entregas por Andreani</div>
+
+<main class="fac-wrap">
+  <div class="fac-acciones">
+    <button class="btn" type="button" onclick="window.print()">Descargar / Guardar PDF</button>
+    <button class="btn sec" type="button" id="btnCopiarFac">Copiar link de factura</button>
+    <a class="btn sec" id="btnSegLink" href="index.html">Ver seguimiento</a>
+  </div>
+
+  <div class="fac-card" id="facturaCard">
+    <div class="fac-top">
+      <div>
+        <div class="fac-brand">Brisa Sur</div>
+        <div style="font-size:13px;color:#4b5563;line-height:1.45">
+          Deán Funes 352, Avellaneda, Provincia de Buenos Aires<br>
+          Tel: 1166798131 · brisasurconsultas@gmail.com
+        </div>
+      </div>
+      <div class="fac-meta">
+        <div><b id="fNumero">COMP-0001</b></div>
+        <div>Pedido: <b id="fCodigo">-</b></div>
+        <div>Fecha: <span id="fFecha">-</span></div>
+        <div class="fac-badge" id="fEstado">Emitido</div>
+      </div>
+    </div>
+
+    <div class="fac-grid">
+      <div class="fac-box">
+        <b>Cliente</b><br>
+        <span id="fCliente">Consumidor final</span><br>
+        <span id="fDoc"></span><br>
+        <span id="fTel"></span>
+      </div>
+      <div class="fac-box">
+        <b>Entrega y pago</b><br>
+        <span id="fDir">A coordinar</span><br>
+        <span id="fPago">A confirmar</span>
+      </div>
+    </div>
+
+    <table class="fac-table">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th class="fac-num">Cant.</th>
+          <th class="fac-num">Unit.</th>
+          <th class="fac-num">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody id="fItems"></tbody>
+    </table>
+
+    <div class="fac-totales">
+      <div><span>Subtotal</span><b id="fSubtotal">$0</b></div>
+      <div><span>Envío</span><b id="fEnvio">$0</b></div>
+      <div class="grand"><span>Total</span><b id="fTotal">$0</b></div>
+    </div>
+
+    <div class="fac-nota" id="fNota">
+      Este comprobante no válido como factura.
+    </div>
+  </div>
+</main>
+
+<footer>Brisa Sur · Comprobantes</footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+<script>
+function decodificar(raw) {
+  if (!raw) return null;
+  try { return JSON.parse(decodeURIComponent(escape(atob(raw)))); }
+  catch (e) {
+    try { return JSON.parse(decodeURIComponent(atob(raw))); }
+    catch (e2) { return null; }
+  }
+}
+
+(function initFactura() {
+  const q = new URLSearchParams(location.search);
+  const d = decodificar(q.get('d')) || {};
+  const fmt = n => (typeof money === 'function' ? money(Number(n) || 0) : '$' + (Number(n) || 0).toLocaleString('es-AR'));
+
+  const codigo = d.codigo || q.get('seg') || '-';
+  document.getElementById('fNumero').textContent = d.numero || ('COMP-' + codigo);
+  document.getElementById('fCodigo').textContent = codigo;
+  document.getElementById('fFecha').textContent = d.fecha || new Date().toLocaleDateString('es-AR');
+  document.getElementById('fEstado').textContent = d.estadoPago || 'Emitido';
+
+  document.getElementById('fCliente').textContent = d.cliente || 'Consumidor final';
+  document.getElementById('fDoc').textContent = d.doc ? 'DNI/CUIT: ' + d.doc : '';
+  document.getElementById('fTel').textContent = d.tel ? 'WhatsApp: ' + d.tel : '';
+
+  document.getElementById('fDir').textContent = d.dir || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires';
+  document.getElementById('fPago').textContent = d.pago || 'A confirmar';
+
+  const items = Array.isArray(d.items) ? d.items : [];
+  const tbody = document.getElementById('fItems');
+  let sub = 0;
+  tbody.innerHTML = items.length ? items.map(i => {
+    const cant = Number(i.cant) || 1;
+    const precio = Number(i.precio) || 0;
+    const tot = cant * precio;
+    sub += tot;
+    return '<tr><td>' + (i.nombre || 'Producto') + '</td><td class="fac-num">' + cant + '</td><td class="fac-num">' + fmt(precio) + '</td><td class="fac-num">' + fmt(tot) + '</td></tr>';
+  }).join('') : '<tr><td colspan="4">Sin ítems cargados</td></tr>';
+
+  const envio = Number(d.envio) || 0;
+  const total = Number(d.total) || (sub + envio);
+  document.getElementById('fSubtotal').textContent = fmt(sub);
+  document.getElementById('fEnvio').textContent = envio === 0 ? 'Gratis' : fmt(envio);
+  document.getElementById('fTotal').textContent = fmt(total);
+
+  document.getElementById('fNota').textContent = d.nota || 'Este comprobante no válido como factura.';
+
+  const segBtn = document.getElementById('btnSegLink');
+  if (d.segLink) segBtn.href = d.segLink;
+  else if (codigo !== '-') segBtn.href = 'pedido.html?seg=' + encodeURIComponent(codigo);
+
+  document.getElementById('btnCopiarFac').addEventListener('click', () => {
+    navigator.clipboard.writeText(location.href).then(() => {
+      if (typeof toast === 'function') toast('Link de factura copiado');
+    });
+  });
+})();
+</script>
+</body>
+</html>
