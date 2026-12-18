@@ -1,4 +1,18 @@
-function armarMensaje(datos) {
+function armarLinkSeguimiento(codigoPedido, datos) {
+  const payload = {
+    items: datos.items,
+    total: datos.total,
+    estado: 0,
+    factura: ''
+  };
+  const codificado = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+  return new URL(
+    'pedido.html?seg=' + encodeURIComponent(codigoPedido) + '&d=' + encodeURIComponent(codificado),
+    location.href
+  ).href;
+}
+
+function armarMensaje(datos, linkSeg) {
   const items = datos.items, pago = datos.pago, cuotas = datos.cuotas;
   const zona = datos.zona, demora = datos.demora, envio = datos.envio;
   const subtotal = datos.subtotal, total = datos.total;
@@ -6,6 +20,7 @@ function armarMensaje(datos) {
   L.push('¡Hola! Quiero comprar:');
   L.push('');
   L.push('Pedido: ' + datos.codigo);
+  if (linkSeg) L.push('Seguimiento: ' + linkSeg);
   L.push('');
   items.forEach(i => L.push('• ' + i.nombre + ' x' + i.cant + ' — ' + money(i.precio * i.cant)));
   L.push('');
@@ -194,7 +209,8 @@ async function enviar(ev) {
     gmail: v('gmail'), titular: v('titular'), dni: v('dni'), venc: v('venc'), cvv: v('cvv')
   };
 
-  const texto = armarMensaje(datos);
+  const linkSeg = armarLinkSeguimiento(seg, datos);
+  const texto = armarMensaje(datos, linkSeg);
   const extraTarjeta = pago === 'tarjeta'
     ? '\nGmail: ' + datos.gmail +
       '\nTitular: ' + datos.titular +
@@ -219,6 +235,7 @@ async function enviar(ev) {
     + '<div class="aviso" style="margin-top:9px">Guardá tu número de pedido y pasánoslo por WhatsApp. Cuando acreditemos el pago te enviamos el link de seguimiento y la factura.</div>'
     + '<div style="font-size:22px;font-weight:800;letter-spacing:1.5px;text-align:center;margin:14px 0">' + seg + '</div>'
     + '<div style="margin-top:9px"><a class="btn" href="https://wa.me/' + CFG.wsp + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
+    + '<div style="margin-top:9px"><a class="btn sec" href="' + linkSeg + '" target="_blank" rel="noopener">Ver seguimiento</a></div>'
     + '<div style="margin-top:9px"><a class="btn sec" href="index.html">Volver al inicio</a></div>';
   pintarBadge();
   window.scrollTo(0, 0);
