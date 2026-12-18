@@ -40,6 +40,7 @@
 
   <div class="caja" style="margin-top:16px">
     <h2 style="margin-top:0">Factura / Comprobante editable</h2>
+    <div class="campo"><label>Logo (archivo o URL)</label><input id="facLogo" value="logo-brisasur.png"></div>
     <div class="campo"><label>N° comprobante</label><input id="facNum" placeholder="Ej: COMP-0012"></div>
     <div class="campo"><label>Estado de pago</label>
       <select id="facEstado">
@@ -48,11 +49,14 @@
         <option value="Pendiente">Pendiente</option>
       </select>
     </div>
+    <div class="campo"><label>Datos fiscales emisor</label><input id="facFiscal" value="Condición: Monotributo / Comercio local · CUIT: A confirmar"></div>
     <div class="campo"><label>Cliente</label><input id="facCliente" placeholder="Nombre y apellido"></div>
     <div class="campo"><label>DNI / CUIT (opcional)</label><input id="facDoc" placeholder="20-12345678-9"></div>
     <div class="campo"><label>WhatsApp</label><input id="facTel" placeholder="11XXXXXXXX"></div>
-    <div class="campo"><label>Dirección y CP</label><input id="facDir" placeholder="Calle 123 · CP 1865"></div>
+    <div class="campo"><label>Dirección y CP</label><input id="facDir" placeholder="Av. Mitre 1420 · CP 1870"></div>
+    <div class="campo"><label>N° guía Andreani (opcional)</label><input id="facGuia" placeholder="AND-000000000"></div>
     <div class="campo"><label>Medio de pago</label><input id="facPago" placeholder="Transferencia / Tarjeta / Contra entrega"></div>
+    <div class="campo"><label>Bonificación en pesos ($)</label><input id="facBonif" type="number" value="0"></div>
     <div class="campo"><label>Envío ($)</label><input id="facEnvio" type="number" value="0"></div>
     <div class="campo"><label>Nota al pie</label><input id="facNota" value="Este comprobante no válido como factura."></div>
     <div class="fila">
@@ -129,22 +133,27 @@ function copiarSeguimiento() {
 function generarFacturaYSeguimiento() {
   const cod = document.getElementById('codigoPed').value.trim() || 'BS-SIN-COD';
   const parsed = parsearItems(document.getElementById('itemsPed').value);
+  const bonifMonto = Number(document.getElementById('facBonif').value) || 0;
   const envio = Number(document.getElementById('facEnvio').value) || 0;
   const totManual = Number(document.getElementById('totalPed').value) || 0;
-  const total = totManual || (parsed.suma + envio);
+  const total = totManual || Math.max(0, parsed.suma - bonifMonto + envio);
   const est = Number(document.getElementById('estadoPed').value) || 0;
 
   const payloadFac = {
+    logo: document.getElementById('facLogo').value.trim() || 'logo-brisasur.png',
     numero: document.getElementById('facNum').value.trim() || ('COMP-' + cod),
     codigo: cod,
     fecha: new Date().toLocaleDateString('es-AR'),
     estadoPago: document.getElementById('facEstado').value,
+    fiscal: document.getElementById('facFiscal').value.trim(),
     cliente: document.getElementById('facCliente').value.trim() || 'Consumidor final',
     doc: document.getElementById('facDoc').value.trim(),
     tel: document.getElementById('facTel').value.trim(),
     dir: document.getElementById('facDir').value.trim() || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires',
+    guia: document.getElementById('facGuia').value.trim() || 'Pendiente de despacho',
     pago: document.getElementById('facPago').value.trim() || 'A confirmar',
     items: parsed.items,
+    bonifMonto: bonifMonto,
     envio: envio,
     total: total,
     nota: document.getElementById('facNota').value.trim() || 'Este comprobante no válido como factura.',
