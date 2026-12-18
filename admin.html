@@ -49,7 +49,6 @@
         <option value="Pendiente">Pendiente</option>
       </select>
     </div>
-    <div class="campo"><label>Datos fiscales emisor</label><input id="facFiscal" value="Condición: Monotributo / Comercio local · CUIT: A confirmar"></div>
     <div class="campo"><label>Cliente</label><input id="facCliente" placeholder="Nombre y apellido"></div>
     <div class="campo"><label>DNI / CUIT (opcional)</label><input id="facDoc" placeholder="20-12345678-9"></div>
     <div class="campo"><label>WhatsApp</label><input id="facTel" placeholder="11XXXXXXXX"></div>
@@ -145,7 +144,6 @@ function generarFacturaYSeguimiento() {
     codigo: cod,
     fecha: new Date().toLocaleDateString('es-AR'),
     estadoPago: document.getElementById('facEstado').value,
-    fiscal: document.getElementById('facFiscal').value.trim(),
     cliente: document.getElementById('facCliente').value.trim() || 'Consumidor final',
     doc: document.getElementById('facDoc').value.trim(),
     tel: document.getElementById('facTel').value.trim(),
