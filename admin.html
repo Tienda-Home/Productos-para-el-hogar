@@ -50,7 +50,6 @@
       </select>
     </div>
     <div class="campo"><label>Cliente</label><input id="facCliente" placeholder="Nombre y apellido"></div>
-    <div class="campo"><label>DNI / CUIT (opcional)</label><input id="facDoc" placeholder="20-12345678-9"></div>
     <div class="campo"><label>WhatsApp</label><input id="facTel" placeholder="11XXXXXXXX"></div>
     <div class="campo"><label>Dirección y CP</label><input id="facDir" placeholder="Av. Mitre 1420 · CP 1870"></div>
     <div class="campo"><label>N° guía Andreani (opcional)</label><input id="facGuia" placeholder="AND-000000000"></div>
@@ -144,8 +143,7 @@ function generarFacturaYSeguimiento() {
     codigo: cod,
     fecha: new Date().toLocaleDateString('es-AR'),
     estadoPago: document.getElementById('facEstado').value,
-    cliente: document.getElementById('facCliente').value.trim() || 'Consumidor final',
-    doc: document.getElementById('facDoc').value.trim(),
+    cliente: document.getElementById('facCliente').value.trim() || 'Cliente',
     tel: document.getElementById('facTel').value.trim(),
     dir: document.getElementById('facDir').value.trim() || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires',
     guia: document.getElementById('facGuia').value.trim() || 'Pendiente de despacho',
