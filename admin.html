@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Panel · Brisa Sur</title>
 <link rel="stylesheet" href="css/estilo.css">
+<style>
+  .hist-lista { display: grid; gap: 10px; margin-top: 12px; }
+  .hist-item { border: 1px solid #cbd5e1; border-radius: 10px; padding: 12px; background: #f8fafc; }
+  .hist-top { display: flex; justify-content: space-between; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .hist-meta { font-size: 13px; color: #475569; margin: 6px 0 10px; line-height: 1.4; }
+  .hist-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn.mini { padding: 7px 11px; font-size: 13px; }
+</style>
 </head>
 <body data-page="admin">
 <header class="top">
   <a class="logo" href="index.html">Brisa Sur · panel</a>
   <nav><a href="tienda.html">Tienda</a></nav>
 </header>
-<div class="barra">Panel local · estados, facturas y link de seguimiento</div>
+<div class="barra">Panel local · estados, facturas, historial y link de seguimiento</div>
 <main class="wrap">
   <h1>Seguimiento y comprobante</h1>
 
@@ -34,6 +42,7 @@
     <div class="fila">
       <button class="btn" id="generarBtn" type="button">Generar link seguimiento</button>
       <button class="btn sec" id="copiarBtn" type="button">Copiar link</button>
+      <button class="btn sec" id="limpiarBtn" type="button">Limpiar formulario</button>
     </div>
     <div id="resultadoBox" class="aviso oculto" style="margin-top:12px;word-break:break-all"></div>
   </div>
@@ -63,15 +72,30 @@
     </div>
     <div id="facBox" class="aviso oculto" style="margin-top:12px;word-break:break-all"></div>
   </div>
+
+  <div class="caja" style="margin-top:16px">
+    <div class="hist-top">
+      <h2 style="margin:0">Historial local de pedidos</h2>
+      <button class="btn sec mini" type="button" id="borrarTodoBtn">Borrar historial</button>
+    </div>
+    <p class="sub" style="margin:6px 0 0">Se guarda solo en este navegador (no se sube a ningún servidor).</p>
+    <div id="historialLista" class="hist-lista"></div>
+  </div>
 </main>
 <footer>Brisa Sur · panel</footer>
 <script src="js/config.js"></script>
 <script src="js/app.js"></script>
 <script>
+const STORAGE_KEY = 'brisasur_admin_historial_v1';
+const ESTADOS_TEXTO = ['Pedido recibido', 'Pago acreditado', 'En preparación', 'En camino', 'Entregado'];
 let ultimoLinkSeg = '';
+let ultimaUrlFactura = '';
 
 function codificarB64(obj) {
-  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))));
+  return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
 }
 
 function parsearItems(texto) {
@@ -94,6 +118,14 @@ function parsearItems(texto) {
   return { items, suma };
 }
 
+function itemsATexto(items) {
+  if (!Array.isArray(items) || !items.length) return '';
+  return items.map(i => {
+    const sub = (Number(i.cant) || 1) * (Number(i.precio) || 0);
+    return i.nombre + ' x' + (Number(i.cant) || 1) + (sub ? ' = ' + sub : '');
+  }).join('\n');
+}
+
 function armarUrlSeg(cod, items, total, estado, facturaUrl) {
   const payload = {
     items: items,
@@ -107,25 +139,137 @@ function armarUrlSeg(cod, items, total, estado, facturaUrl) {
   ).href;
 }
 
+function leerHistorial() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    return Array.isArray(raw) ? raw : [];
+  } catch (e) {
+    return [];
+  }
+}
+
+function guardarEnHistorial(registro) {
+  const lista = leerHistorial().filter(item => item.codigo !== registro.codigo);
+  lista.unshift(registro);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista.slice(0, 50)));
+  renderHistorial();
+}
+
+function eliminarDelHistorial(codigo) {
+  const lista = leerHistorial().filter(item => item.codigo !== codigo);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+  renderHistorial();
+  toast('Pedido eliminado del historial');
+}
+
+function cargarPedido(codigo) {
+  const item = leerHistorial().find(p => p.codigo === codigo);
+  if (!item) return;
+
+  document.getElementById('codigoPed').value = item.codigo || '';
+  document.getElementById('estadoPed').value = String(item.estado ?? 0);
+  document.getElementById('totalPed').value = item.total || '';
+  document.getElementById('itemsPed').value = itemsATexto(item.items);
+
+  document.getElementById('facLogo').value = item.logo || 'logo-brisasur.png';
+  document.getElementById('facNum').value = item.numero || '';
+  document.getElementById('facEstado').value = item.estadoPago || 'Pagado';
+  document.getElementById('facCliente').value = item.cliente || '';
+  document.getElementById('facTel').value = item.tel || '';
+  document.getElementById('facDir').value = item.dir || 'Av. Mitre 1420 · CP 1870';
+  document.getElementById('facGuia').value = item.guia || '';
+  document.getElementById('facPago').value = item.pago || '';
+  document.getElementById('facBonif').value = item.bonifMonto ?? 0;
+  document.getElementById('facEnvio').value = item.envio ?? 0;
+  document.getElementById('facNota').value = item.nota || 'Este comprobante no válido como factura.';
+
+  ultimoLinkSeg = item.urlSeguimiento || '';
+  ultimaUrlFactura = item.urlFactura || '';
+
+  if (ultimoLinkSeg) {
+    const resBox = document.getElementById('resultadoBox');
+    resBox.classList.remove('oculto');
+    resBox.innerHTML = '<b>Link de seguimiento:</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>';
+  }
+  if (ultimaUrlFactura) {
+    document.getElementById('btnAbrirFac').href = ultimaUrlFactura;
+    const facBox = document.getElementById('facBox');
+    facBox.classList.remove('oculto');
+    facBox.innerHTML = '<b>Link de factura (PDF):</b><br><a href="' + ultimaUrlFactura + '" target="_blank" rel="noopener">' + ultimaUrlFactura + '</a>'
+      + (ultimoLinkSeg ? '<br><br><b>Link de seguimiento actualizado (con factura):</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>' : '');
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  toast('Pedido ' + item.codigo + ' cargado');
+}
+
+function copiarTexto(texto, mensaje) {
+  if (!texto) return;
+  navigator.clipboard.writeText(texto).then(() => toast(mensaje || 'Copiado')).catch(() => {});
+}
+
+function renderHistorial() {
+  const cont = document.getElementById('historialLista');
+  const lista = leerHistorial();
+  if (!lista.length) {
+    cont.innerHTML = '<p class="vacio">Todavía no guardaste pedidos en este navegador.</p>';
+    return;
+  }
+
+  cont.innerHTML = lista.map(item => {
+    const estIdx = Number(item.estado) || 0;
+    const estTxt = ESTADOS_TEXTO[estIdx] || ESTADOS_TEXTO[0];
+    const monto = typeof money === 'function' ? money(Number(item.total) || 0) : ('$' + (Number(item.total) || 0));
+    const linkParaCopiar = item.urlSeguimiento || item.urlFactura || '';
+    return '<div class="hist-item">'
+      + '<div class="hist-top"><b>' + item.codigo + ' · ' + (item.cliente || 'Cliente') + '</b><span><b>' + monto + '</b></span></div>'
+      + '<div class="hist-meta">Estado: <b>' + estTxt + '</b> · Pago: ' + (item.estadoPago || 'Pendiente')
+      + (item.actualizado ? ' · ' + item.actualizado : '') + '</div>'
+      + '<div class="hist-acciones">'
+      + '<button class="btn mini" type="button" onclick="cargarPedido(\'' + item.codigo + '\')">Editar / Estado</button>'
+      + (linkParaCopiar ? '<button class="btn sec mini" type="button" onclick="copiarTexto(\'' + linkParaCopiar.replace(/'/g, "\\'") + '\', \'Link copiado\')">Copiar link</button>' : '')
+      + (item.urlFactura ? '<a class="btn sec mini" href="' + item.urlFactura + '" target="_blank" rel="noopener">Factura</a>' : '')
+      + '<button class="btn sec mini" type="button" onclick="eliminarDelHistorial(\'' + item.codigo + '\')">Borrar</button>'
+      + '</div></div>';
+  }).join('');
+}
+
 function generarSeguimiento() {
   const cod = document.getElementById('codigoPed').value.trim();
   if (!cod) { toast('Poné el código de pedido'); return ''; }
   const est = Number(document.getElementById('estadoPed').value) || 0;
   const parsed = parsearItems(document.getElementById('itemsPed').value);
+  const bonifMonto = Number(document.getElementById('facBonif').value) || 0;
+  const envio = Number(document.getElementById('facEnvio').value) || 0;
   const totInput = parseInt(document.getElementById('totalPed').value.replace(/\D/g, '') || '0', 10);
-  const total = totInput || parsed.suma || 0;
+  const total = totInput || Math.max(0, parsed.suma - bonifMonto + envio);
 
-  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, '');
+  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, ultimaUrlFactura);
   const box = document.getElementById('resultadoBox');
   box.classList.remove('oculto');
   box.innerHTML = '<b>Link de seguimiento:</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>';
+
+  const previo = leerHistorial().find(p => p.codigo === cod) || {};
+  guardarEnHistorial({
+    ...previo,
+    codigo: cod,
+    estado: est,
+    total: total,
+    items: parsed.items,
+    bonifMonto: bonifMonto,
+    envio: envio,
+    urlSeguimiento: ultimoLinkSeg,
+    urlFactura: ultimaUrlFactura,
+    actualizado: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })
+  });
+
   return ultimoLinkSeg;
 }
 
 function copiarSeguimiento() {
   const url = ultimoLinkSeg || generarSeguimiento();
   if (!url) return;
-  navigator.clipboard.writeText(url).then(() => toast('Link copiado'));
+  copiarTexto(url, 'Link copiado');
 }
 
 function generarFacturaYSeguimiento() {
@@ -137,44 +281,96 @@ function generarFacturaYSeguimiento() {
   const total = totManual || Math.max(0, parsed.suma - bonifMonto + envio);
   const est = Number(document.getElementById('estadoPed').value) || 0;
 
+  const logo = document.getElementById('facLogo').value.trim() || 'logo-brisasur.png';
+  const numero = document.getElementById('facNum').value.trim() || ('COMP-' + cod);
+  const estadoPago = document.getElementById('facEstado').value;
+  const cliente = document.getElementById('facCliente').value.trim() || 'Cliente';
+  const tel = document.getElementById('facTel').value.trim();
+  const dir = document.getElementById('facDir').value.trim() || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires';
+  const guia = document.getElementById('facGuia').value.trim() || 'Pendiente de despacho';
+  const pago = document.getElementById('facPago').value.trim() || 'A confirmar';
+  const nota = document.getElementById('facNota').value.trim() || 'Este comprobante no válido como factura.';
+
   const payloadFac = {
-    logo: document.getElementById('facLogo').value.trim() || 'logo-brisasur.png',
-    numero: document.getElementById('facNum').value.trim() || ('COMP-' + cod),
+    logo,
+    numero,
     codigo: cod,
     fecha: new Date().toLocaleDateString('es-AR'),
-    estadoPago: document.getElementById('facEstado').value,
-    cliente: document.getElementById('facCliente').value.trim() || 'Cliente',
-    tel: document.getElementById('facTel').value.trim(),
-    dir: document.getElementById('facDir').value.trim() || 'Deán Funes 352, Avellaneda, Provincia de Buenos Aires',
-    guia: document.getElementById('facGuia').value.trim() || 'Pendiente de despacho',
-    pago: document.getElementById('facPago').value.trim() || 'A confirmar',
+    estadoPago,
+    cliente,
+    tel,
+    dir,
+    guia,
+    pago,
     items: parsed.items,
-    bonifMonto: bonifMonto,
-    envio: envio,
-    total: total,
-    nota: document.getElementById('facNota').value.trim() || 'Este comprobante no válido como factura.',
-    segLink: armarUrlSeg(cod, parsed.items, total, est, '')
+    bonifMonto,
+    envio,
+    total,
+    nota
   };
 
-  const urlFactura = new URL(
+  ultimaUrlFactura = new URL(
     'factura.html?seg=' + encodeURIComponent(cod) + '&d=' + encodeURIComponent(codificarB64(payloadFac)),
     location.href
   ).href;
 
-  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, urlFactura);
+  ultimoLinkSeg = armarUrlSeg(cod, parsed.items, total, est, ultimaUrlFactura);
 
-  document.getElementById('btnAbrirFac').href = urlFactura;
+  document.getElementById('btnAbrirFac').href = ultimaUrlFactura;
   const box = document.getElementById('facBox');
   box.classList.remove('oculto');
-  box.innerHTML = '<b>Link de factura (PDF):</b><br><a href="' + urlFactura + '" target="_blank" rel="noopener">' + urlFactura + '</a>'
+  box.innerHTML = '<b>Link de factura (PDF):</b><br><a href="' + ultimaUrlFactura + '" target="_blank" rel="noopener">' + ultimaUrlFactura + '</a>'
     + '<br><br><b>Link de seguimiento actualizado (con factura):</b><br><a href="' + ultimoLinkSeg + '" target="_blank" rel="noopener">' + ultimoLinkSeg + '</a>';
 
-  navigator.clipboard.writeText(ultimoLinkSeg).then(() => toast('Link de seguimiento con factura copiado')).catch(() => {});
+  guardarEnHistorial({
+    codigo: cod,
+    estado: est,
+    total,
+    items: parsed.items,
+    logo,
+    numero,
+    estadoPago,
+    cliente,
+    tel,
+    dir,
+    guia,
+    pago,
+    bonifMonto,
+    envio,
+    nota,
+    urlFactura: ultimaUrlFactura,
+    urlSeguimiento: ultimoLinkSeg,
+    actualizado: new Date().toLocaleString('es-AR', { dateStyle: 'short', timeStyle: 'short' })
+  });
+
+  copiarTexto(ultimaUrlFactura, 'Link de factura copiado');
+}
+
+function limpiarFormulario() {
+  ['codigoPed', 'totalPed', 'itemsPed', 'facNum', 'facCliente', 'facTel', 'facGuia', 'facPago'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('estadoPed').value = '0';
+  document.getElementById('facEstado').value = 'Pagado';
+  document.getElementById('facBonif').value = '0';
+  document.getElementById('facEnvio').value = '0';
+  ultimoLinkSeg = '';
+  ultimaUrlFactura = '';
+  document.getElementById('resultadoBox').classList.add('oculto');
+  document.getElementById('facBox').classList.add('oculto');
 }
 
 document.getElementById('generarBtn').addEventListener('click', generarSeguimiento);
 document.getElementById('copiarBtn').addEventListener('click', copiarSeguimiento);
+document.getElementById('limpiarBtn').addEventListener('click', limpiarFormulario);
 document.getElementById('btnGenFac').addEventListener('click', generarFacturaYSeguimiento);
+document.getElementById('borrarTodoBtn').addEventListener('click', () => {
+  localStorage.removeItem(STORAGE_KEY);
+  renderHistorial();
+  toast('Historial borrado');
+});
+
+renderHistorial();
 </script>
 </body>
 </html>
