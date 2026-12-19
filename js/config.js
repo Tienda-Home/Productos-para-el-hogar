@@ -58,5 +58,15 @@ const PRODUCTOS = [
   { id: 23, cat: 'calor', nombre: 'Kit manguera de niebla 6 boquillas', precio: 49900, img: 'img/23.jpg', stock: 18, desc: 'Sistema de nebulización con 6 boquillas para bajar la sensación térmica en galerías, pérgolas o patios.' },
   { id: 24, cat: 'calor', nombre: 'Parasol de auto plegable', precio: 27900, img: 'img/24.jpg', stock: 22, desc: 'Reduce el recalentamiento del interior del vehículo al estacionar bajo el sol y se guarda en segundos.' },
   { id: 25, cat: 'calor', nombre: 'Sombrilla de playa 2,4m', precio: 39900, img: 'img/25.jpg', stock: 13, desc: 'Buena amplitud de sombra de 2,4 metros para llevar a la playa, río, laguna o pileta.' },
-  { id: 26, cat: 'calor', nombre: 'Piletín inflable 1,80m con pelotas', precio: 89900, img: 'img/26.jpg', stock: 9, desc: 'Diversión asegurada para los más chicos en casa, con tamaño de 1,80 metros e incluye pelotas.' }
+  { id: 26, cat: 'calor', nombre: 'Piletín inflable 1,80m con pelotas', precio: 89900, img: 'img/26.jpg', stock: 9, desc: 'Diversión asegurada para los más chicos en casa, con tamaño de 1,80 metros e incluye pelotas.' },
+  { id: 27, cat: 'calor', nombre: 'Pileta de lona 2,50 x 1,20 x 0,75 m', precio: 145000, img: 'img/27.jpg', stock: 4, desc: '2.250 litros. Medida chica para patio o terraza, se arma en 40 minutos entre dos personas.' },
+  { id: 28, cat: 'calor', nombre: 'Pileta de lona 3,00 x 1,20 x 0,75 m', precio: 178000, img: 'img/28.jpg', stock: 6, desc: '2.700 litros. La más pedida de la temporada, entra en cualquier patio y se llena con manguera.' },
+  { id: 29, cat: 'calor', nombre: 'Pileta de lona 3,00 x 2,00 x 0,90 m', precio: 268000, img: 'img/29.jpg', stock: 4, desc: '5.400 litros. Más ancha para que entren los chicos cómodos, ideal para familia chica.' },
+  { id: 30, cat: 'calor', nombre: 'Pileta de lona 4,00 x 1,20 x 1,20 m', precio: 295000, img: 'img/30.jpg', stock: 3, desc: '5.760 litros. Opción profunda sin llegar a los 5 metros, se puede tirar de cabeza.' },
+  { id: 31, cat: 'calor', nombre: 'Pileta de lona 4,00 x 2,00 x 1,00 m', precio: 385000, img: 'img/31.jpg', stock: 2, desc: '8.000 litros. Para patio mediano y uso familiar, recomendada con equipo de filtrado.' },
+  { id: 32, cat: 'calor', nombre: 'Pileta de lona 5,00 x 2,50 x 1,20 m', precio: 565000, img: 'img/32.jpg', stock: 2, desc: '15.000 litros. Para jardín amplio, se entrega con escalera de aluminio incluida.' },
+  { id: 33, cat: 'calor', nombre: 'Pileta de lona 6,00 x 3,00 x 1,35 m', precio: 820000, img: 'img/33.jpg', stock: 1, desc: '24.300 litros. Línea grande de catálogo, el armado y la nivelación quedan a nuestro cargo.' },
+  { id: 34, cat: 'calor', nombre: 'Pileta redonda estructural 2,50 m', precio: 192000, img: 'img/34.jpg', stock: 3, desc: 'Armado sin pozo sobre caño galvanizado con refuerzo doble, para patio chico o jardín.' },
+  { id: 35, cat: 'calor', nombre: 'Pileta redonda estructural 3,00 m', precio: 240000, img: 'img/35.jpg', stock: 2, desc: 'Estructura de caño galvanizado con refuerzo doble y armado sin pozo, para uso familiar.' },
+  { id: 36, cat: 'calor', nombre: 'Pileta redonda estructural 3,60 m', precio: 335000, img: 'img/36.jpg', stock: 2, desc: 'La redonda más grande, con refuerzo doble y armado sin pozo para jardines de buen tamaño.' }
 ];
