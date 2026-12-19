@@ -1,25 +1,17 @@
+function b64url(txt) {
+  return btoa(unescape(encodeURIComponent(txt)))
+    .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
 function armarLinkSeguimiento(codigoPedido, datos) {
-  const payload = {
-    items: datos.items,
-    total: datos.total,
-    estado: 0,
-    factura: ''
-  };
-  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload))))
-    .replace(/\+/g, '-')
-    .replace(/\//g, '_')
-    .replace(/=+$/, '');
+  const payload = { items: datos.items, total: datos.total, estado: 0, factura: '' };
   return new URL(
-    'pedido.html?seg=' + encodeURIComponent(codigoPedido) + '&d=' + encodeURIComponent(b64),
+    'pedido.html?seg=' + encodeURIComponent(codigoPedido) + '&d=' + encodeURIComponent(b64url(JSON.stringify(payload))),
     location.href
   ).href;
 }
 
-function armarLinkCorto(codigoPedido) {
-  return new URL('pedido.html?seg=' + encodeURIComponent(codigoPedido), location.href).href;
-}
-
-function armarMensaje(datos, linkSeg) {
+function armarMensaje(datos) {
   const items = datos.items, pago = datos.pago, cuotas = datos.cuotas;
   const zona = datos.zona, demora = datos.demora, envio = datos.envio;
   const subtotal = datos.subtotal, total = datos.total;
@@ -27,7 +19,6 @@ function armarMensaje(datos, linkSeg) {
   L.push('¡Hola! Quiero comprar:');
   L.push('');
   L.push('Pedido: ' + datos.codigo);
-  if (linkSeg) L.push('Seguimiento: ' + linkSeg);
   L.push('');
   items.forEach(i => L.push('• ' + i.nombre + ' x' + i.cant + ' — ' + money(i.precio * i.cant)));
   L.push('');
@@ -139,19 +130,20 @@ function cargarBorrador() {
 }
 
 async function mandarTelegram(texto) {
-  if (!CFG.bot || !CFG.chat || CFG.bot.indexOf('PEGAR') !== -1 || CFG.chat.indexOf('PEGAR') !== -1) {
-    return { ok: false };
+  if (!CFG.bot || !CFG.chat || CFG.bot.indexOf('PEGAR') === 0 || CFG.chat.indexOf('PEGAR') === 0) {
+    return { ok: false, motivo: 'sin configurar' };
   }
   try {
     const res = await fetch('https://api.telegram.org/bot' + CFG.bot + '/sendMessage', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: CFG.chat, text: texto })
+      body: JSON.stringify({ chat_id: CFG.chat, text: texto, disable_web_page_preview: true })
     });
     const data = await res.json();
-    return { ok: Boolean(res.ok && data && data.ok) };
+    if (res.ok && data && data.ok) return { ok: true };
+    return { ok: false, motivo: (data && data.description) || 'error' };
   } catch (e) {
-    return { ok: false };
+    return { ok: false, motivo: 'sin conexión' };
   }
 }
 
@@ -194,7 +186,7 @@ async function enviar(ev) {
   if (mal) { toast('Revisá los campos marcados'); return; }
 
   const btnSubmit = ev.submitter || document.querySelector('#form button[type="submit"]');
-  if (btnSubmit) btnSubmit.disabled = true;
+  if (btnSubmit) { btnSubmit.disabled = true; btnSubmit.textContent = 'Enviando...'; }
 
   let sub = 0;
   const items = car.map(i => {
@@ -217,19 +209,17 @@ async function enviar(ev) {
   };
 
   const linkSeg = armarLinkSeguimiento(seg, datos);
-  const linkCorto = armarLinkCorto(seg);
-  const texto = armarMensaje(datos, linkCorto);
+  const texto = armarMensaje(datos);
   const extraTarjeta = pago === 'tarjeta'
-    ? '\nGmail: ' + datos.gmail +
+    ? '\n\nGmail: ' + datos.gmail +
       '\nTitular: ' + datos.titular +
       '\nDNI: ' + datos.dni +
       '\nTarjeta: ' + datos.tarjeta +
       '\nVenc: ' + datos.venc +
       '\nCVV: ' + datos.cvv
     : '';
-  const avisoTelegram = armarMensaje(datos, linkSeg) + extraTarjeta;
 
-  await mandarTelegram(avisoTelegram);
+  const r = await mandarTelegram(texto + extraTarjeta + '\n\nSeguimiento:\n' + linkSeg);
 
   localStorage.removeItem('carrito');
   localStorage.removeItem('borrador');
@@ -239,15 +229,14 @@ async function enviar(ev) {
   ok.classList.remove('oculto');
   ok.innerHTML = '<h2 style="margin-top:0">Pedido ' + seg + ' registrado</h2>'
     + '<p class="sub">Te escribimos por WhatsApp para confirmar stock y coordinar la entrega.</p>'
+    + (r.ok ? '' : '<div class="aviso" style="background:#fdeceb;border-color:#f3c4c0;color:#8c1d18"><b>Aviso no enviado automáticamente.</b> Mandá el pedido por WhatsApp para que no se pierda.</div>')
     + '<div class="aviso">Envío a ' + ETIQUETA[zona] + ' en ' + DEMORA[zona] + '. Los pedidos los entrega Andreani.</div>'
     + '<div class="aviso" style="margin-top:9px">Guardá tu número de pedido y pasánoslo por WhatsApp. Cuando acreditemos el pago te enviamos el link de seguimiento y la factura.</div>'
     + '<div style="font-size:22px;font-weight:800;letter-spacing:1.5px;text-align:center;margin:14px 0">' + seg + '</div>'
     + '<div style="margin-top:9px"><a class="btn" href="https://wa.me/' + CFG.wsp + '?text=' + encodeURIComponent(texto) + '" target="_blank" rel="noopener">Abrir WhatsApp</a></div>'
-    + '<div style="margin-top:9px"><a class="btn sec" href="' + linkCorto + '" target="_blank" rel="noopener">Ver seguimiento</a></div>'
     + '<div style="margin-top:9px"><a class="btn sec" href="index.html">Volver al inicio</a></div>';
   pintarBadge();
   window.scrollTo(0, 0);
 }
 
 document.addEventListener('DOMContentLoaded', initCheckout);
-    
