@@ -1,113 +1,107 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Brisa Sur — Hogar y Electro</title>
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brisa Sur — Hogar y Electro</title>
+<link rel="stylesheet" href="styles.css?v=4">
 </head>
 <body>
-  <div class="promo-top">Brisa Sur · Envíos a todo el país · Consultá cuotas y promos por WhatsApp</div>
 
-  <header class="hdr">
-    <div class="hdr-in">
-      <a class="brand" href="#top" onclick="resetFiltros()">
-        <span>Brisa Sur</span>
-        <span class="brand-badge">Tienda</span>
-      </a>
-      <form class="search-box" onsubmit="event.preventDefault();filtrar();">
-        <input id="q" type="search" placeholder="Buscar en Brisa Sur: conservadoras, ventiladores..." aria-label="Buscar productos">
-        <button type="submit">Buscar</button>
-      </form>
-      <div class="hdr-actions">
-        <button class="hdr-btn" type="button" onclick="abrirModalCP()">📍 <span class="lbl" id="cpLbl">CP</span></button>
-        <button class="hdr-btn" type="button" onclick="toggleCart(true)">🛒 <span class="lbl">Carrito</span> <span class="cart-count" id="cartCount">0</span></button>
-      </div>
+<div class="promo-top">Brisa Sur · Envíos a todo el país · Consultá cuotas y promos por WhatsApp</div>
+
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="index.html">
+      <span>Brisa Sur</span>
+      <span class="brand-badge">Tienda</span>
+    </a>
+    <form class="search-box" id="searchForm">
+      <input id="q" type="search" placeholder="Buscar en Brisa Sur: conservadoras, ventiladores..." aria-label="Buscar productos">
+      <button type="submit">Buscar</button>
+    </form>
+    <div class="hdr-actions">
+      <button class="hdr-btn" type="button" id="btnCP">📍 <span class="lbl" id="cpLbl">CP</span></button>
+      <button class="hdr-btn" type="button" id="btnCart">🛒 <span class="lbl">Carrito</span> <span class="cart-count" id="cartCount">0</span></button>
     </div>
-  </header>
+  </div>
+</header>
 
-  <nav class="subnav">
-    <div class="subnav-in" id="tabsBar">
-      <button class="loc-pill" type="button" onclick="abrirModalCP()">Enviar a <b id="cpTxt">CP 1864</b></button>
-      <button class="nav-tab on" data-cat="todos" onclick="setCat('todos')">Todo</button>
-      <button class="nav-tab" data-cat="hogar" onclick="setCat('hogar')">Hogar</button>
-      <button class="nav-tab" data-cat="climatizacion" onclick="setCat('climatizacion')">Climatización</button>
-      <button class="nav-tab" data-cat="aire-libre" onclick="setCat('aire-libre')">Aire libre</button>
-      <button class="nav-tab" data-cat="audio" onclick="setCat('audio')">Audio</button>
+<nav class="subnav">
+  <div class="subnav-in">
+    <button class="loc-pill" type="button" id="btnCP2">Enviar a <b id="cpTxt">CP 1870</b></button>
+    <span id="tabsBar"></span>
+  </div>
+</nav>
+
+<main class="wrap">
+  <section class="hero" aria-label="Promociones">
+    <div class="slide on">
+      <h1>Semana Brisa Sur en Hogar</h1>
+      <p>Stock real, atención directa y despacho rápido. Elegí tu producto y armá el pedido en segundos.</p>
     </div>
-  </nav>
-
-  <main class="wrap" id="top">
-    <section class="hero" aria-label="Promociones">
-      <div class="slide on">
-        <h1>Semana Brisa Sur en Hogar</h1>
-        <p>Stock real, atención directa y despacho rápido. Elegí tu producto y armá el pedido en segundos.</p>
-      </div>
-      <div class="slide">
-        <h1>Listos para el verano y el patio</h1>
-        <p>Conservadoras, reposeras y ventilación con compra simple desde el celular.</p>
-      </div>
-      <div class="hero-dots">
-        <button class="on" onclick="irSlide(0)" aria-label="Slide 1"></button>
-        <button onclick="irSlide(1)" aria-label="Slide 2"></button>
-      </div>
-    </section>
-
-    <section class="benefits">
-      <div class="benefit">🚚 <div><b>Envío Andreani / local</b>Coordinación por CP</div></div>
-      <div class="benefit">💳 <div><b>Medios de pago</b>Efectivo, transferencia y cuotas</div></div>
-      <div class="benefit">💬 <div><b>Venta directa</b>Confirmación por WhatsApp</div></div>
-    </section>
-
-    <div class="sec-head">
-      <h2>Categorías</h2>
-      <span>Tocá para filtrar</span>
+    <div class="slide">
+      <h1>Listos para el verano y el patio</h1>
+      <p>Conservadoras, reposeras y ventilación con compra simple desde el celular.</p>
     </div>
-    <section class="cats" id="catsGrid"></section>
-
-    <div class="toolbar">
-      <div class="toolbar-left">
-        <h2 id="listTitle">Productos destacados</h2>
-        <span id="listCount"></span>
-      </div>
-      <div class="sort-wrap">
-        <label for="orden">Ordenar por</label>
-        <select id="orden" onchange="filtrar()">
-          <option value="destacados">Destacados</option>
-          <option value="precio-asc">Menor precio</option>
-          <option value="precio-desc">Mayor precio</option>
-          <option value="stock-desc">Stock disponible</option>
-        </select>
-      </div>
+    <div class="hero-dots">
+      <button class="on" aria-label="Slide 1"></button>
+      <button aria-label="Slide 2"></button>
     </div>
-    <section class="grid" id="prodGrid"></section>
-  </main>
+  </section>
 
-  <div class="backdrop" id="backdrop" onclick="cerrarTodo()"></div>
+  <section class="benefits">
+    <div class="benefit">🚚 <div><b>Envío Andreani / local</b>Coordinación por CP</div></div>
+    <div class="benefit">💳 <div><b>Medios de pago</b>Efectivo, transferencia y cuotas</div></div>
+    <div class="benefit">💬 <div><b>Venta directa</b>Confirmación por WhatsApp</div></div>
+  </section>
 
-  <aside class="drawer" id="cartDrawer" aria-label="Carrito de compras">
-    <div class="drawer-h">
-      <b>Tu carrito — Brisa Sur</b>
-      <button class="btn-det" onclick="toggleCart(false)">Cerrar</button>
+  <div class="sec-head">
+    <h2>Categorías</h2>
+    <span>Tocá para filtrar</span>
+  </div>
+  <section class="cats" id="catsGrid"></section>
+
+  <div class="toolbar">
+    <div class="toolbar-left">
+      <h2 id="listTitle">Productos destacados</h2>
+      <span id="listCount"></span>
     </div>
-    <div class="drawer-b" id="cartItems"></div>
-    <div class="drawer-f">
-      <div style="display:flex;justify-content:space-between;font-weight:900;font-size:17px;margin-bottom:10px">
-        <span>Total</span>
-        <span id="cartTotal">$0</span>
-      </div>
-      <button class="btn-add" style="width:100%" onclick="enviarWhatsApp()">Finalizar pedido por WhatsApp</button>
+    <div class="sort-wrap">
+      <label for="orden">Ordenar por</label>
+      <select id="orden">
+        <option value="destacados">Destacados</option>
+        <option value="precio-asc">Menor precio</option>
+        <option value="precio-desc">Mayor precio</option>
+        <option value="stock-desc">Stock disponible</option>
+      </select>
     </div>
-  </aside>
+  </div>
+  <section class="grid" id="prodGrid"></section>
+</main>
 
-  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
-  <div class="toast" id="toast"></div>
+<div class="backdrop" id="backdrop"></div>
 
-  <footer>
-    <b>Brisa Sur</b> · Catálogo digital de hogar y electrodomésticos.<br>
-    Todos los botones de búsqueda, categorías, ordenamiento, detalle, CP y carrito funcionan en esta vista.
-  </footer>
+<aside class="drawer" id="cartDrawer" aria-label="Carrito de compras">
+  <div class="drawer-h">
+    <b>Tu carrito — Brisa Sur</b>
+    <button class="btn-det" type="button" id="btnCerrarCarrito">Cerrar</button>
+  </div>
+  <div class="drawer-b" id="cartItems"></div>
+  <div class="drawer-f">
+    <div class="drawer-total"><span>Total</span><span id="cartTotal">$0</span></div>
+    <button class="btn-add" type="button" id="btnWhats" style="width:100%">Finalizar pedido por WhatsApp</button>
+  </div>
+</aside>
 
-  <script src="app.js"></script>
+<div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<footer>
+  <b>Brisa Sur</b> · Catálogo digital de hogar y electrodomésticos.<br>
+  Envíos por Andreani · Atención por WhatsApp al 11 6679-8131
+</footer>
+
+<script src="app.js?v=4"></script>
 </body>
 </html>
