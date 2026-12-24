@@ -6,7 +6,7 @@ const esc = function (s) {
 };
 
 let catActual = "todos";
-let cpActual = localStorage.getItem("bs_cp") || "1870";
+let cpActual = "";
 let carrito = leer();
 
 function leer() {
@@ -267,7 +267,7 @@ function verDetalle(id) {
     + '<p class="sub" style="font-size:14px">' + esc(p.desc) + "</p>"
     + '<div class="pre" style="font-size:22px">' + money(p.precio) + "</div>"
     + '<div class="sub" style="color:#127a4b;font-weight:700;font-size:13px">Hasta ' + CUOTAS_BASE
-    + " cuotas de " + money(Math.round(p.precio / CUOTAS_BASE)) + " · CP " + esc(cpActual) + "</div>"
+    + " cuotas de " + money(Math.round(p.precio / CUOTAS_BASE)) + "</div>"
     + '<button class="btn" type="button" id="agregarDet"' + (p.stock <= 0 ? " disabled" : "") + ">"
     + (p.stock <= 0 ? "Sin stock" : "Agregar al carrito") + "</button>"
   );
@@ -280,14 +280,13 @@ function abrirModalCP() {
     '<h3 style="margin:0 0 8px">Calcular envío</h3>'
     + '<p class="sub">Ingresá tu código postal para calcular la zona de entrega.</p>'
     + '<div class="campo"><label for="cpInput">Código postal</label>'
-    + '<input id="cpInput" value="' + esc(cpActual) + '" inputmode="numeric" maxlength="4"></div>'
+    + '<input id="cpInput" inputmode="numeric" maxlength="4" placeholder="Ej: 1870"></div>'
     + '<button class="btn" type="button" id="guardarCP">Guardar CP</button>'
   );
   $("guardarCP").addEventListener("click", function () {
     const val = ($("cpInput").value || "").replace(/\D/g, "");
     if (val.length < 4) { toast("Poné un código postal válido"); return; }
     cpActual = val;
-    localStorage.setItem("bs_cp", cpActual);
     actualizarCP();
     cerrarTodo();
     toast("Código postal: " + cpActual);
@@ -295,8 +294,8 @@ function abrirModalCP() {
 }
 
 function actualizarCP() {
-  if ($("cpLbl")) $("cpLbl").textContent = "CP " + cpActual;
-  if ($("cpTxt")) $("cpTxt").textContent = "Entrega en CP " + cpActual;
+  if ($("cpLbl")) $("cpLbl").textContent = cpActual ? "CP " + cpActual : "CP";
+  if ($("cpTxt")) $("cpTxt").textContent = cpActual ? "Entrega en CP " + cpActual : "Elegí tu código postal";
 }
 
 function iniciarHome() {
