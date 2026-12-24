@@ -4,20 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brisa Sur — Hogar y Electro</title>
-<link rel="stylesheet" href="styles.css?v=4">
+<link rel="stylesheet" href="styles.css?v=5">
 </head>
-<body>
+<body data-page="home">
 
 <div class="promo-top">Brisa Sur · Envíos a todo el país · Consultá cuotas y promos por WhatsApp</div>
 
 <header class="hdr">
   <div class="hdr-in">
-    <a class="brand" href="index.html">
-      <span>Brisa Sur</span>
-      <span class="brand-badge">Tienda</span>
-    </a>
+    <a class="brand" href="index.html"><span>Brisa Sur</span><span class="brand-badge">Tienda</span></a>
     <form class="search-box" id="searchForm">
-      <input id="q" type="search" placeholder="Buscar en Brisa Sur: conservadoras, ventiladores..." aria-label="Buscar productos">
+      <input id="q" type="search" placeholder="Buscar en Brisa Sur: piletas, ventiladores..." aria-label="Buscar productos">
       <button type="submit">Buscar</button>
     </form>
     <div class="hdr-actions">
@@ -41,8 +38,8 @@
       <p>Stock real, atención directa y despacho rápido. Elegí tu producto y armá el pedido en segundos.</p>
     </div>
     <div class="slide">
-      <h1>Listos para el verano y el patio</h1>
-      <p>Conservadoras, reposeras y ventilación con compra simple desde el celular.</p>
+      <h1>Piletas y aire libre para las fiestas</h1>
+      <p>Armado rápido, entrega en zona y 3 cuotas sin interés.</p>
     </div>
     <div class="hero-dots">
       <button class="on" aria-label="Slide 1"></button>
@@ -56,17 +53,11 @@
     <div class="benefit">💬 <div><b>Venta directa</b>Confirmación por WhatsApp</div></div>
   </section>
 
-  <div class="sec-head">
-    <h2>Categorías</h2>
-    <span>Tocá para filtrar</span>
-  </div>
+  <div class="sec-head"><h2>Categorías</h2><span>Tocá para filtrar</span></div>
   <section class="cats" id="catsGrid"></section>
 
   <div class="toolbar">
-    <div class="toolbar-left">
-      <h2 id="listTitle">Productos destacados</h2>
-      <span id="listCount"></span>
-    </div>
+    <div class="toolbar-left"><h2 id="listTitle">Productos destacados</h2><span id="listCount"></span></div>
     <div class="sort-wrap">
       <label for="orden">Ordenar por</label>
       <select id="orden">
@@ -82,26 +73,21 @@
 
 <div class="backdrop" id="backdrop"></div>
 
-<aside class="drawer" id="cartDrawer" aria-label="Carrito de compras">
-  <div class="drawer-h">
-    <b>Tu carrito — Brisa Sur</b>
-    <button class="btn-det" type="button" id="btnCerrarCarrito">Cerrar</button>
-  </div>
+<aside class="drawer" id="cartDrawer" aria-label="Carrito">
+  <div class="drawer-h"><b>Tu carrito — Brisa Sur</b><button class="btn-det" type="button" id="btnCerrarCarrito">Cerrar</button></div>
   <div class="drawer-b" id="cartItems"></div>
   <div class="drawer-f">
     <div class="drawer-total"><span>Total</span><span id="cartTotal">$0</span></div>
-    <button class="btn-add" type="button" id="btnWhats" style="width:100%">Finalizar pedido por WhatsApp</button>
+    <button class="btn-add" type="button" id="btnIrCarrito" style="width:100%">Ir a pagar</button>
   </div>
 </aside>
 
 <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 
-<footer>
-  <b>Brisa Sur</b> · Catálogo digital de hogar y electrodomésticos.<br>
-  Envíos por Andreani · Atención por WhatsApp al 11 6679-8131
-</footer>
+<footer><b>Brisa Sur</b> · Catálogo digital de hogar y electrodomésticos.<br>Envíos por Andreani · WhatsApp 11 6679-8131</footer>
 
-<script src="app.js?v=4"></script>
+<script src="js/config.js?v=5"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
