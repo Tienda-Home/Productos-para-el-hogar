@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buscar · Brisa Sur</title>
+<link rel="stylesheet" href="css/estilo.css?v=3">
+</head>
+<body data-page="buscar">
+
+<header class="hdr">
+  <a class="hdr-btn" href="index.html">←</a>
+  <div class="hdr-buscar">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
+    <input id="buscar" type="search" placeholder="Fijate en Brisa Sur">
+  </div>
+  <a class="hdr-btn hdr-carrito" href="carrito.html" aria-label="Carrito">
+    <svg viewBox="0 0 24 24"><path d="M4 5h2l2.4 10.4A2 2 0 0 0 10.3 17h7.4a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+    <b id="badge">0</b>
+  </a>
+</header>
+
+<main class="wrap">
+  <h2 class="sec" id="titulo">Resultados</h2>
+  <div class="grid" id="res"></div>
+</main>
+
+<script src="js/config.js?v=3"></script>
+<script>
+const q = (new URLSearchParams(location.search).get('q') || '').trim();
+const inp = document.getElementById('buscar');
+inp.value = q;
+inp.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && inp.value.trim()){
+    location.href = 'buscar.html?q=' + encodeURIComponent(inp.value.trim());
+  }
+});
+
+const res = q ? PRODUCTOS.filter(function(p){
+  return (p.nombre + ' ' + p.desc + ' ' + p.cat).toLowerCase().includes(q.toLowerCase());
+}) : [];
+
+document.getElementById('titulo').textContent = q
+  ? res.length + ' resultado' + (res.length === 1 ? '' : 's') + ' para "' + q + '"'
+  : 'Escribí lo que buscás';
+
+document.getElementById('res').innerHTML = res.length ? res.map(function(p){
+  return '<article class="card">'
+    + '<a href="producto.html?id=' + p.id + '"><img src="' + p.img + '" alt="' + p.nombre + '" loading="lazy"></a>'
+    + '<a class="nom" href="producto.html?id=' + p.id + '">' + p.nombre + '</a>'
+    + '<div class="pre">$' + p.precio.toLocaleString('es-AR') + '</div>'
+    + '</article>';
+}).join('') : (q ? '<p class="sub">No encontramos nada con esa palabra.</p>' : '');
+</script>
+</body>
+</html>
