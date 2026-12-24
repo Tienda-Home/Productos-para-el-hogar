@@ -61,17 +61,7 @@
   }
 
   function cargar() {
-    let d = {};
-    try { d = JSON.parse(localStorage.getItem('borrador')) || {}; } catch (e) { d = {}; }
-    Object.keys(d).forEach(k => {
-      const e = $(k);
-      if (e && e.tagName !== 'SELECT' && e.type !== 'radio') e.value = d[k];
-    });
-    if (d.cuotas && $('cuotas')) $('cuotas').value = d.cuotas;
-    if (d.pago === 'tarjeta') {
-      const r = document.querySelector('input[name="pago"][value="tarjeta"]');
-      if (r) r.checked = true;
-    }
+    localStorage.removeItem('borrador');
     pintarPago(false);
   }
 
