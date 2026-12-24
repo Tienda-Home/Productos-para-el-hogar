@@ -1,28 +1,92 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Brisa Sur · Ventilación, aires y aire libre</title>
-<link rel="stylesheet" href="css/estilo.css">
+<link rel="stylesheet" href="css/estilo.css?v=3">
 </head>
 <body data-page="home">
-<header class="top">
-  <a class="logo" href="index.html">Brisa Sur</a>
-  <nav><a href="tienda.html">Tienda</a><a href="carrito.html" class="cart">Carrito <b id="badge">0</b></a></nav>
+
+<header class="hdr">
+  <button class="hdr-btn" type="button" aria-label="Menú">☰</button>
+  <a class="hdr-logo" href="index.html">Brisa<span>Sur</span></a>
+  <div class="hdr-buscar">
+    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4.2-4.2"/></svg>
+    <input id="buscar" type="search" placeholder="Fijate en Brisa Sur" autocomplete="off">
+  </div>
+  <a class="hdr-btn hdr-carrito" href="carrito.html" aria-label="Carrito">
+    <svg viewBox="0 0 24 24"><path d="M4 5h2l2.4 10.4A2 2 0 0 0 10.3 17h7.4a2 2 0 0 0 2-1.6L21 8H7"/><circle cx="10" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/></svg>
+    <b id="badge">0</b>
+  </a>
 </header>
-<div class="barra">Envíos a todo el país · Buenos Aires 24 a 48 h · Sur y Norte 3 a 6 días · Los pedidos los entrega Andreani</div>
+
+<div class="ubicacion">
+  <svg viewBox="0 0 24 24"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>
+  <span>Estás en <b>Avellaneda (1870)</b></span>
+  <a href="carrito.html">Cambiar</a>
+</div>
+
+<nav class="tabs">
+  <a class="on" href="index.html">Más vendidos</a>
+  <a href="calor.html">Piletas</a>
+  <a href="ventiladores.html">Ventiladores</a>
+  <a href="gazebos.html">Gazebos</a>
+  <a href="aires.html">Aires</a>
+  <a href="freezers.html">Freezers</a>
+</nav>
+
+<div class="carrusel" id="carrusel">
+  <div class="slide on"><b>Piletas para el 24</b><span>Armado en 40 minutos · Entrega hoy en zona</span></div>
+  <div class="slide"><b>Ventiladores desde $14.900</b><span>Retiro inmediato en Avellaneda</span></div>
+  <div class="slide"><b>Gazebos y sombrillas</b><span>Por si llueve en las fiestas</span></div>
+  <div class="puntos" id="puntos"></div>
+</div>
+
+<section class="pagos">
+  <a class="pago-col" href="#medios-pago">
+    <svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19"/></svg>
+    <div><b>Medios de pago</b><span>Ver promociones</span></div>
+  </a>
+  <a class="pago-col" href="carrito.html">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5h5M9.5 14.5h5"/></svg>
+    <div><b>Brisa Pay</b><span>Conocé más</span></div>
+  </a>
+</section>
+
+<div class="logos-pago" id="medios-pago">
+  <span class="tar visa">VISA</span>
+  <span class="tar visa-deb">VISA DÉBITO</span>
+  <span class="tar mc">mastercard</span>
+  <span class="tar maestro">maestro</span>
+  <span class="tar amex">AMEX</span>
+  <span class="tar cabal">cabal</span>
+  <span class="tar naranja">NARANJA X</span>
+  <span class="tar mp">MERCADO PAGO</span>
+  <span class="tar efvo">EFECTIVO</span>
+</div>
+
 <main class="wrap">
-  <h1 style="color:#000">Todo para pasar el calor</h1>
-  <p class="sub" style="color:#000;font-size:15.5px">Ventilación, climatización, frío y sombra. 3 cuotas sin interés, contra entrega con seña o tarjeta.</p>
-  <div class="aviso" style="color:#000;font-size:15px">Envíos a todo el país por Andreani. Calculá el costo de envío ingresando tu código postal en el carrito.</div>
-  <h2 style="color:#000">Categorías</h2>
-  <div class="grid" id="cats"></div>
-  <h2 style="color:#000">Más vendidos</h2>
+  <h1>Todo para pasar el calor</h1>
+  <p class="sub">Ventilación, climatización, frío y sombra. 3 cuotas sin interés, contra entrega con seña o tarjeta.</p>
+  <p class="sub" id="cuentaProductos"><b data-cuenta>0</b> productos disponibles con entrega inmediata en zona</p>
+
+  <h2 class="sec">Categorías</h2>
+  <div class="circ" id="cats"></div>
+
+  <h2 class="sec">Nuestros productos elegidos para vos</h2>
   <div class="grid" id="destacados"></div>
 </main>
-<footer>Brisa Sur · Ventas online a todo el país · Entregas por Andreani<br>Los datos de tarjeta se usan solo para el cobro.</footer>
-<script src="js/config.js"></script>
-<script src="js/app.js"></script>
+
+<footer>
+  <div style="max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:8px;font-size:14px;line-height:1.55;color:#000">
+    <div><b>Brisa Sur</b> · Envíos a todo el país por Andreani · 3 cuotas sin interés</div>
+    <div>Cambios y devoluciones dentro de los 10 días corridos con el producto sin uso y en su empaque original. · <a href="https://wa.me/5491166798131" target="_blank" rel="noopener" style="color:#000;font-weight:700;text-decoration:underline">WhatsApp</a></div>
+  </div>
+</footer>
+
+<script src="js/config.js?v=3"></script>
+<script src="js/app.js?v=3"></script>
+<script src="js/tienda-ui.js?v=3"></script>
 </body>
 </html>
